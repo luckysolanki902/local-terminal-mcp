@@ -1,0 +1,3273 @@
+{
+  "startup": {
+    "Shell": null,
+    "RTK": null,
+    "Terminal 2": {
+      "ms": 534.08,
+      "tools": 4,
+      "tokens": 228
+    },
+    "Desktop Commander": {
+      "ms": 2032.01,
+      "tools": 25,
+      "tokens": 10285
+    },
+    "Forge": {
+      "ms": 132.07,
+      "tools": 25,
+      "tokens": 4326
+    },
+    "Context Mode": {
+      "ms": 213.18,
+      "tools": 9,
+      "tokens": 1757
+    }
+  },
+  "projects": {
+    "click": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "itsdangerous": "096c8d42545d3b68ea21a4f890fb2b2d8979c0bd",
+    "ltm": "c564f381a8b0259892fa8c5d79127d5ed6b8cf1a"
+  },
+  "rows": [
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "verbose",
+      "round": 1,
+      "ms": 351.79,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "verbose",
+      "round": 1,
+      "ms": 362.51,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "verbose",
+      "round": 1,
+      "ms": 366.62,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "verbose",
+      "round": 1,
+      "ms": 334.97,
+      "tokens": 1128,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "verbose",
+      "round": 1,
+      "ms": 346.97,
+      "tokens": 1251,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "verbose",
+      "round": 1,
+      "ms": 324.72,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "revision",
+      "round": 1,
+      "ms": 27.4,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "revision",
+      "round": 1,
+      "ms": 25.95,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "revision",
+      "round": 1,
+      "ms": 198.21,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "revision",
+      "round": 1,
+      "ms": 22.43,
+      "tokens": 40,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "revision",
+      "round": 1,
+      "ms": 20.77,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "revision",
+      "round": 1,
+      "ms": 16.21,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "tests",
+      "round": 1,
+      "ms": 336.59,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "tests",
+      "round": 1,
+      "ms": 302.92,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "tests",
+      "round": 1,
+      "ms": 301.53,
+      "tokens": 54,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "tests",
+      "round": 1,
+      "ms": 299.51,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "tests",
+      "round": 1,
+      "ms": 296.43,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "tests",
+      "round": 1,
+      "ms": 300.66,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 1,
+      "ms": 273.13,
+      "tokens": 715,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 1,
+      "ms": 283.15,
+      "tokens": 796,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 1,
+      "ms": 293.37,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 1,
+      "ms": 266.04,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 1,
+      "ms": 277.35,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 1,
+      "ms": 297.44,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 1,
+      "ms": 22.85,
+      "tokens": 43,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 1,
+      "ms": 19.73,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 1,
+      "ms": 17.2,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 1,
+      "ms": 27.95,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 1,
+      "ms": 25.65,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 1,
+      "ms": 25.08,
+      "tokens": 31,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 1,
+      "ms": 264.5,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 1,
+      "ms": 273.5,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 1,
+      "ms": 278.97,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 1,
+      "ms": 297.92,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 1,
+      "ms": 287.93,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 1,
+      "ms": 282.04,
+      "tokens": 53,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 1,
+      "ms": 368.7,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 1,
+      "ms": 374.88,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 1,
+      "ms": 417.97,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 1,
+      "ms": 323.06,
+      "tokens": 979,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 1,
+      "ms": 327.32,
+      "tokens": 1090,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 1,
+      "ms": 347.6,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "revision",
+      "round": 1,
+      "ms": 29.07,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "revision",
+      "round": 1,
+      "ms": 25.05,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "revision",
+      "round": 1,
+      "ms": 24.35,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "revision",
+      "round": 1,
+      "ms": 21.14,
+      "tokens": 42,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "revision",
+      "round": 1,
+      "ms": 19.45,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "revision",
+      "round": 1,
+      "ms": 15.24,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "tests",
+      "round": 1,
+      "ms": 345.8,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "tests",
+      "round": 1,
+      "ms": 317.2,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "tests",
+      "round": 1,
+      "ms": 308.71,
+      "tokens": 54,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "tests",
+      "round": 1,
+      "ms": 323.4,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "tests",
+      "round": 1,
+      "ms": 374.8,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "tests",
+      "round": 1,
+      "ms": 392.76,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "verbose",
+      "round": 2,
+      "ms": 336.71,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "verbose",
+      "round": 2,
+      "ms": 345.66,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "verbose",
+      "round": 2,
+      "ms": 320.85,
+      "tokens": 1128,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "verbose",
+      "round": 2,
+      "ms": 332.73,
+      "tokens": 1251,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "verbose",
+      "round": 2,
+      "ms": 341.1,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "verbose",
+      "round": 2,
+      "ms": 356.96,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "revision",
+      "round": 2,
+      "ms": 24.97,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "revision",
+      "round": 2,
+      "ms": 24.99,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "revision",
+      "round": 2,
+      "ms": 19.96,
+      "tokens": 40,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "revision",
+      "round": 2,
+      "ms": 20.47,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "revision",
+      "round": 2,
+      "ms": 16.22,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "revision",
+      "round": 2,
+      "ms": 24.99,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "tests",
+      "round": 2,
+      "ms": 307.66,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "tests",
+      "round": 2,
+      "ms": 293.36,
+      "tokens": 54,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "tests",
+      "round": 2,
+      "ms": 301.59,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "tests",
+      "round": 2,
+      "ms": 302.62,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "tests",
+      "round": 2,
+      "ms": 304.49,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "tests",
+      "round": 2,
+      "ms": 354.45,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 2,
+      "ms": 287.87,
+      "tokens": 797,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 2,
+      "ms": 285.48,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 2,
+      "ms": 321.25,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 2,
+      "ms": 311.51,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 2,
+      "ms": 352.09,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 2,
+      "ms": 309.53,
+      "tokens": 715,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 2,
+      "ms": 26.0,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 2,
+      "ms": 17.19,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 2,
+      "ms": 25.28,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 2,
+      "ms": 24.87,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 2,
+      "ms": 25.71,
+      "tokens": 31,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 2,
+      "ms": 20.24,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 2,
+      "ms": 321.61,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 2,
+      "ms": 298.52,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 2,
+      "ms": 355.88,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 2,
+      "ms": 316.71,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 2,
+      "ms": 335.8,
+      "tokens": 55,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 2,
+      "ms": 306.06,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 2,
+      "ms": 360.72,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 2,
+      "ms": 355.15,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 2,
+      "ms": 342.49,
+      "tokens": 979,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 2,
+      "ms": 368.22,
+      "tokens": 1089,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 2,
+      "ms": 391.85,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 2,
+      "ms": 321.68,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "revision",
+      "round": 2,
+      "ms": 24.81,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "revision",
+      "round": 2,
+      "ms": 26.21,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "revision",
+      "round": 2,
+      "ms": 25.2,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "revision",
+      "round": 2,
+      "ms": 21.71,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "revision",
+      "round": 2,
+      "ms": 16.15,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "revision",
+      "round": 2,
+      "ms": 25.42,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "tests",
+      "round": 2,
+      "ms": 313.5,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "tests",
+      "round": 2,
+      "ms": 330.99,
+      "tokens": 56,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "tests",
+      "round": 2,
+      "ms": 317.12,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "tests",
+      "round": 2,
+      "ms": 322.41,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "tests",
+      "round": 2,
+      "ms": 336.27,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "tests",
+      "round": 2,
+      "ms": 348.39,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "verbose",
+      "round": 3,
+      "ms": 351.54,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "verbose",
+      "round": 3,
+      "ms": 339.99,
+      "tokens": 1128,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "verbose",
+      "round": 3,
+      "ms": 314.94,
+      "tokens": 1249,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "verbose",
+      "round": 3,
+      "ms": 335.63,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "verbose",
+      "round": 3,
+      "ms": 323.31,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "verbose",
+      "round": 3,
+      "ms": 317.86,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "revision",
+      "round": 3,
+      "ms": 27.76,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "revision",
+      "round": 3,
+      "ms": 21.08,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "revision",
+      "round": 3,
+      "ms": 19.99,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "revision",
+      "round": 3,
+      "ms": 16.26,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "revision",
+      "round": 3,
+      "ms": 26.5,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "revision",
+      "round": 3,
+      "ms": 24.59,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "tests",
+      "round": 3,
+      "ms": 361.64,
+      "tokens": 56,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "tests",
+      "round": 3,
+      "ms": 318.8,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "tests",
+      "round": 3,
+      "ms": 346.56,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "tests",
+      "round": 3,
+      "ms": 355.99,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "tests",
+      "round": 3,
+      "ms": 348.98,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "tests",
+      "round": 3,
+      "ms": 328.28,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 3,
+      "ms": 276.03,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 3,
+      "ms": 287.51,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 3,
+      "ms": 291.34,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 3,
+      "ms": 401.53,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 3,
+      "ms": 275.04,
+      "tokens": 715,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 3,
+      "ms": 273.59,
+      "tokens": 796,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 3,
+      "ms": 21.44,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 3,
+      "ms": 32.05,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 3,
+      "ms": 26.01,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 3,
+      "ms": 25.07,
+      "tokens": 31,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 3,
+      "ms": 21.44,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 3,
+      "ms": 21.19,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 3,
+      "ms": 314.14,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 3,
+      "ms": 296.29,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 3,
+      "ms": 273.81,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 3,
+      "ms": 266.43,
+      "tokens": 54,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 3,
+      "ms": 287.64,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 3,
+      "ms": 277.39,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 3,
+      "ms": 347.53,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 3,
+      "ms": 316.71,
+      "tokens": 979,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 3,
+      "ms": 296.45,
+      "tokens": 1087,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 3,
+      "ms": 304.72,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 3,
+      "ms": 316.4,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 3,
+      "ms": 298.16,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "revision",
+      "round": 3,
+      "ms": 27.24,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "revision",
+      "round": 3,
+      "ms": 21.2,
+      "tokens": 39,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "revision",
+      "round": 3,
+      "ms": 18.33,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "revision",
+      "round": 3,
+      "ms": 14.75,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "revision",
+      "round": 3,
+      "ms": 23.29,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "revision",
+      "round": 3,
+      "ms": 23.87,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "tests",
+      "round": 3,
+      "ms": 305.89,
+      "tokens": 55,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "tests",
+      "round": 3,
+      "ms": 295.59,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "tests",
+      "round": 3,
+      "ms": 332.03,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "tests",
+      "round": 3,
+      "ms": 340.85,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "tests",
+      "round": 3,
+      "ms": 350.49,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "tests",
+      "round": 3,
+      "ms": 289.53,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "verbose",
+      "round": 4,
+      "ms": 314.15,
+      "tokens": 1128,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "verbose",
+      "round": 4,
+      "ms": 293.71,
+      "tokens": 1251,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "verbose",
+      "round": 4,
+      "ms": 301.72,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "verbose",
+      "round": 4,
+      "ms": 283.42,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "verbose",
+      "round": 4,
+      "ms": 287.55,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "verbose",
+      "round": 4,
+      "ms": 356.65,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "revision",
+      "round": 4,
+      "ms": 22.69,
+      "tokens": 43,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "revision",
+      "round": 4,
+      "ms": 20.58,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "revision",
+      "round": 4,
+      "ms": 15.99,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "revision",
+      "round": 4,
+      "ms": 24.85,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "revision",
+      "round": 4,
+      "ms": 25.07,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "revision",
+      "round": 4,
+      "ms": 24.64,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "tests",
+      "round": 4,
+      "ms": 302.65,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "tests",
+      "round": 4,
+      "ms": 293.1,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "tests",
+      "round": 4,
+      "ms": 293.83,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "tests",
+      "round": 4,
+      "ms": 296.98,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "tests",
+      "round": 4,
+      "ms": 340.68,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "tests",
+      "round": 4,
+      "ms": 318.0,
+      "tokens": 55,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 4,
+      "ms": 256.43,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 4,
+      "ms": 275.98,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 4,
+      "ms": 295.52,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 4,
+      "ms": 305.35,
+      "tokens": 715,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 4,
+      "ms": 285.58,
+      "tokens": 795,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 4,
+      "ms": 324.76,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 4,
+      "ms": 34.61,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 4,
+      "ms": 27.82,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 4,
+      "ms": 26.1,
+      "tokens": 31,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 4,
+      "ms": 21.9,
+      "tokens": 40,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 4,
+      "ms": 22.17,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 4,
+      "ms": 16.97,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 4,
+      "ms": 301.06,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 4,
+      "ms": 304.46,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 4,
+      "ms": 308.47,
+      "tokens": 53,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 4,
+      "ms": 308.42,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 4,
+      "ms": 266.99,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 4,
+      "ms": 278.24,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 4,
+      "ms": 318.82,
+      "tokens": 979,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 4,
+      "ms": 349.01,
+      "tokens": 1089,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 4,
+      "ms": 329.64,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 4,
+      "ms": 329.07,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 4,
+      "ms": 332.24,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 4,
+      "ms": 404.22,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "revision",
+      "round": 4,
+      "ms": 25.86,
+      "tokens": 40,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "revision",
+      "round": 4,
+      "ms": 21.93,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "revision",
+      "round": 4,
+      "ms": 16.89,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "revision",
+      "round": 4,
+      "ms": 28.82,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "revision",
+      "round": 4,
+      "ms": 27.39,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "revision",
+      "round": 4,
+      "ms": 27.84,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "tests",
+      "round": 4,
+      "ms": 320.68,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "tests",
+      "round": 4,
+      "ms": 328.95,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "tests",
+      "round": 4,
+      "ms": 351.1,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "tests",
+      "round": 4,
+      "ms": 353.89,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "tests",
+      "round": 4,
+      "ms": 327.81,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "tests",
+      "round": 4,
+      "ms": 317.19,
+      "tokens": 56,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "verbose",
+      "round": 5,
+      "ms": 366.37,
+      "tokens": 1251,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "verbose",
+      "round": 5,
+      "ms": 319.84,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "verbose",
+      "round": 5,
+      "ms": 395.42,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "verbose",
+      "round": 5,
+      "ms": 407.58,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "verbose",
+      "round": 5,
+      "ms": 464.74,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "verbose",
+      "round": 5,
+      "ms": 349.54,
+      "tokens": 1128,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "revision",
+      "round": 5,
+      "ms": 23.15,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "revision",
+      "round": 5,
+      "ms": 16.72,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "revision",
+      "round": 5,
+      "ms": 27.59,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "revision",
+      "round": 5,
+      "ms": 23.59,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "revision",
+      "round": 5,
+      "ms": 24.48,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "revision",
+      "round": 5,
+      "ms": 19.73,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "tests",
+      "round": 5,
+      "ms": 308.96,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "tests",
+      "round": 5,
+      "ms": 357.41,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "tests",
+      "round": 5,
+      "ms": 403.59,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "tests",
+      "round": 5,
+      "ms": 350.77,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "tests",
+      "round": 5,
+      "ms": 308.7,
+      "tokens": 53,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "tests",
+      "round": 5,
+      "ms": 355.89,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 5,
+      "ms": 309.59,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 5,
+      "ms": 344.09,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 5,
+      "ms": 291.17,
+      "tokens": 715,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 5,
+      "ms": 273.28,
+      "tokens": 794,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 5,
+      "ms": 320.47,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 5,
+      "ms": 288.88,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 5,
+      "ms": 46.68,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 5,
+      "ms": 28.33,
+      "tokens": 31,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 5,
+      "ms": 20.25,
+      "tokens": 42,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 5,
+      "ms": 20.58,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 5,
+      "ms": 17.03,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 5,
+      "ms": 25.61,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 5,
+      "ms": 303.46,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 5,
+      "ms": 427.51,
+      "tokens": 53,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 5,
+      "ms": 332.3,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 5,
+      "ms": 313.0,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 5,
+      "ms": 282.34,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 5,
+      "ms": 292.93,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 5,
+      "ms": 321.77,
+      "tokens": 1088,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 5,
+      "ms": 322.49,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 5,
+      "ms": 299.82,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 5,
+      "ms": 343.71,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 5,
+      "ms": 354.69,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 5,
+      "ms": 370.33,
+      "tokens": 979,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "revision",
+      "round": 5,
+      "ms": 23.14,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "revision",
+      "round": 5,
+      "ms": 16.55,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "revision",
+      "round": 5,
+      "ms": 26.53,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "revision",
+      "round": 5,
+      "ms": 25.18,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "revision",
+      "round": 5,
+      "ms": 24.28,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "revision",
+      "round": 5,
+      "ms": 20.57,
+      "tokens": 43,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "tests",
+      "round": 5,
+      "ms": 334.79,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "tests",
+      "round": 5,
+      "ms": 342.55,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "tests",
+      "round": 5,
+      "ms": 354.57,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "tests",
+      "round": 5,
+      "ms": 331.0,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "tests",
+      "round": 5,
+      "ms": 336.97,
+      "tokens": 56,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "tests",
+      "round": 5,
+      "ms": 360.69,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "verbose",
+      "round": 6,
+      "ms": 434.22,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "verbose",
+      "round": 6,
+      "ms": 314.46,
+      "tokens": 1103,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "verbose",
+      "round": 6,
+      "ms": 386.04,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "verbose",
+      "round": 6,
+      "ms": 353.02,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "verbose",
+      "round": 6,
+      "ms": 336.07,
+      "tokens": 1128,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "verbose",
+      "round": 6,
+      "ms": 293.97,
+      "tokens": 1250,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "revision",
+      "round": 6,
+      "ms": 20.79,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "revision",
+      "round": 6,
+      "ms": 30.74,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "revision",
+      "round": 6,
+      "ms": 26.91,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "revision",
+      "round": 6,
+      "ms": 26.87,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "revision",
+      "round": 6,
+      "ms": 21.98,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "revision",
+      "round": 6,
+      "ms": 21.26,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "click",
+      "task": "tests",
+      "round": 6,
+      "ms": 317.22,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "click",
+      "task": "tests",
+      "round": 6,
+      "ms": 358.67,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "click",
+      "task": "tests",
+      "round": 6,
+      "ms": 336.98,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "click",
+      "task": "tests",
+      "round": 6,
+      "ms": 331.16,
+      "tokens": 55,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "click",
+      "task": "tests",
+      "round": 6,
+      "ms": 339.24,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "click",
+      "task": "tests",
+      "round": 6,
+      "ms": 349.4,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 6,
+      "ms": 305.56,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 6,
+      "ms": 319.69,
+      "tokens": 715,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 6,
+      "ms": 328.64,
+      "tokens": 795,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 6,
+      "ms": 345.03,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 6,
+      "ms": 304.56,
+      "tokens": 690,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "verbose",
+      "round": 6,
+      "ms": 279.26,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 6,
+      "ms": 26.87,
+      "tokens": 31,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 6,
+      "ms": 19.7,
+      "tokens": 40,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 6,
+      "ms": 19.6,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 6,
+      "ms": 14.71,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 6,
+      "ms": 25.11,
+      "tokens": 6,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "revision",
+      "round": 6,
+      "ms": 25.02,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 6,
+      "ms": 301.75,
+      "tokens": 54,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 6,
+      "ms": 317.84,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 6,
+      "ms": 311.95,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 6,
+      "ms": 301.6,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 6,
+      "ms": 351.51,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "itsdangerous",
+      "task": "tests",
+      "round": 6,
+      "ms": 295.6,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 6,
+      "ms": 317.12,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 6,
+      "ms": 296.97,
+      "tokens": 954,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 6,
+      "ms": 327.09,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 6,
+      "ms": 353.86,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 6,
+      "ms": 318.97,
+      "tokens": 979,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "verbose",
+      "round": 6,
+      "ms": 327.58,
+      "tokens": 1088,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "revision",
+      "round": 6,
+      "ms": 23.64,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "revision",
+      "round": 6,
+      "ms": 32.85,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "revision",
+      "round": 6,
+      "ms": 25.88,
+      "tokens": 4,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "revision",
+      "round": 6,
+      "ms": 27.28,
+      "tokens": 30,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "revision",
+      "round": 6,
+      "ms": 23.19,
+      "tokens": 40,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "revision",
+      "round": 6,
+      "ms": 22.77,
+      "tokens": 5,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "RTK",
+      "project": "ltm",
+      "task": "tests",
+      "round": 6,
+      "ms": 360.69,
+      "tokens": 13,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Terminal 2",
+      "project": "ltm",
+      "task": "tests",
+      "round": 6,
+      "ms": 357.84,
+      "tokens": 8,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Desktop Commander",
+      "project": "ltm",
+      "task": "tests",
+      "round": 6,
+      "ms": 338.14,
+      "tokens": 41,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Forge",
+      "project": "ltm",
+      "task": "tests",
+      "round": 6,
+      "ms": 312.29,
+      "tokens": 54,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Context Mode",
+      "project": "ltm",
+      "task": "tests",
+      "round": 6,
+      "ms": 304.34,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    },
+    {
+      "client": "Shell",
+      "project": "ltm",
+      "task": "tests",
+      "round": 6,
+      "ms": 298.74,
+      "tokens": 16,
+      "correct": true,
+      "ok": true
+    }
+  ]
+}

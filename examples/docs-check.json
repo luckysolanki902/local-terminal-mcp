@@ -1,0 +1,5 @@
+[
+  {"op":"navigate","url":"https://playwright.dev/","focus":"Get started"},
+  {"op":"click","name":"Get started","role":"link","expect":"Installation"},
+  {"op":"extract","selector":"main","focus":"npm init","limit":1}
+]

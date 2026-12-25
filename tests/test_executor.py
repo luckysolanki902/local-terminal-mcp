@@ -96,6 +96,7 @@ def test_list_directory(repo: Path) -> None:
 
 def test_move_file(repo) -> None:
     from cmdjet import executor
+
     policy = Policy(root=repo, allow_write=True)
     executor.move_file(policy, "a.txt", "sub/moved.txt")
     assert (repo / "sub" / "moved.txt").read_text() == "hello"
@@ -104,6 +105,7 @@ def test_move_file(repo) -> None:
 
 def test_copy_file(repo) -> None:
     from cmdjet import executor
+
     policy = Policy(root=repo, allow_write=True)
     executor.copy_file(policy, "a.txt", "copy.txt")
     assert (repo / "copy.txt").read_text() == "hello"
@@ -112,6 +114,7 @@ def test_copy_file(repo) -> None:
 
 def test_move_requires_write(repo) -> None:
     from cmdjet import executor
+
     policy = Policy(root=repo, allow_write=False)
     with pytest.raises(PolicyError, match="write operations are disabled"):
         executor.move_file(policy, "a.txt", "b.txt")
@@ -119,6 +122,7 @@ def test_move_requires_write(repo) -> None:
 
 def test_move_cannot_escape_root(repo) -> None:
     from cmdjet import executor
+
     policy = Policy(root=repo, allow_write=True)
     with pytest.raises(PolicyError):
         executor.move_file(policy, "a.txt", "../escape.txt")
@@ -126,6 +130,58 @@ def test_move_cannot_escape_root(repo) -> None:
 
 def test_move_missing_src(repo) -> None:
     from cmdjet import executor
+
     policy = Policy(root=repo, allow_write=True)
     with pytest.raises(PolicyError, match="does not exist"):
         executor.move_file(policy, "nope.txt", "x.txt")
+
+
+@pytest.mark.parametrize(
+    "template,reason",
+    [
+        ("", "empty"),
+        ("'", "parse"),
+        ("false {prompt} {output}", "failed"),
+        ("true {prompt} {output}", "no file"),
+    ],
+)
+def test_bad_generator(repo, template, reason):
+    with pytest.raises(PolicyError, match=reason):
+        executor.generate_image(
+            Policy(repo, allow_write=True), "fixture", "out.png", template, 1
+        )
+
+
+def test_generator_environment(repo, monkeypatch):
+    import subprocess
+
+    monkeypatch.setenv("CMDJET_AUTH_TOKEN", "must-stay-private")
+
+    def verify(argv, **kwargs):
+        assert "CMDJET_AUTH_TOKEN" not in kwargs["env"]
+        assert kwargs["stdin"] == subprocess.DEVNULL
+        assert not kwargs["shell"]
+        raise subprocess.TimeoutExpired(argv, 1)
+
+    monkeypatch.setattr(subprocess, "run", verify)
+    with pytest.raises(PolicyError, match="timed out"):
+        executor.generate_image(
+            Policy(repo, allow_write=True),
+            "fixture",
+            "out.png",
+            "renderer {prompt} {output}",
+            1,
+        )
+
+
+@pytest.mark.parametrize(
+    "cmd,cwd", [("sleep 3", None), ("no-test-binary", None), ("echo x", "a.txt")]
+)
+def test_sync_command_failures(repo, cmd, cwd):
+    policy = Policy(
+        repo,
+        allowed_commands=frozenset({"sleep", "no-test-binary", "echo"}),
+        timeout_seconds=1,
+    )
+    with pytest.raises(PolicyError):
+        executor.run_command(policy, cmd, cwd=str(repo / cwd) if cwd else "")

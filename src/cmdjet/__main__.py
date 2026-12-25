@@ -17,9 +17,11 @@ from .policy import Policy
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cmdjet",
-        description="A safe MCP server for running allowlisted local commands.",
+        description="An MCP server for running allowlisted local commands.",
     )
-    parser.add_argument("--root", help="Directory the server is confined to.")
+    parser.add_argument(
+        "--root", help="Project root for working directories and file tools."
+    )
     parser.add_argument(
         "--transport",
         choices=["stdio", "http"],
@@ -141,6 +143,22 @@ def _build_parser() -> argparse.ArgumentParser:
             "(default 0 = never). Use only with a dedicated staging folder."
         ),
     )
+    parser.add_argument(
+        "--compact", action="store_true", help="Expose four workflow tools only"
+    )
+    parser.add_argument(
+        "--pty", action="store_true", help="Trusted local POSIX interactive programs"
+    )
+    parser.add_argument(
+        "--history-excerpts",
+        action="store_true",
+        help="Retain masked diagnostic lines instead of fingerprints",
+    )
+    parser.add_argument("--history", help="Private history directory outside project")
+    parser.add_argument("--max-jobs", type=int, default=8)
+    parser.add_argument(
+        "--doctor", action="store_true", help="Check settings without starting"
+    )
     return parser
 
 
@@ -201,6 +219,11 @@ def _apply_overrides(args: argparse.Namespace):
         config.inbox_dir = args.inbox
     if args.inbox_ttl_days is not None:
         config.inbox_ttl_days = args.inbox_ttl_days
+    config.pty = args.pty
+    config.max_jobs = args.max_jobs
+    config.compact = args.compact
+    config.history = args.history
+    config.history_excerpts = args.history_excerpts
     return config
 
 
@@ -277,6 +300,28 @@ def main(argv: list[str] | None = None) -> int:
     # runtime dependencies to be importable.
     from .server import run
 
+    if args.doctor:
+        import json
+        import shutil
+
+        print(
+            json.dumps(
+                dict(
+                    root=str(config.policy.root),
+                    transport=config.transport,
+                    compact=config.compact,
+                    pty=config.pty,
+                    history=bool(config.history),
+                    writes=config.policy.allow_write,
+                    max_jobs=config.max_jobs,
+                    unrestricted=config.policy.allow_all_commands,
+                    programs={
+                        p: bool(shutil.which(p)) for p in ("git", "rg", "python")
+                    },
+                )
+            )
+        )
+        return 0
     run(config)
     return 0
 

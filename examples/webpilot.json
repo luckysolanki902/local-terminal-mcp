@@ -1,0 +1,10 @@
+{
+  "request": {
+    "steps": [
+      {"id": "lint", "command": "npm run lint", "resource": "lint-cache"},
+      {"id": "types", "command": "npm run typecheck"},
+      {"id": "build", "command": "npm run build", "after": ["lint","types"], "resource": "dist"},
+      {"id": "docs", "command": "node dist/index.js --pipe --timeout 20000 run --file docs-check.json", "after": ["build"], "timeout": 90}
+    ]
+  }
+}

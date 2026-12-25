@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 
 from .allowlist import DynamicAllowlist
 from .approvals import Approver
+from .environment import child_env
 from .executor import _authorize
 from .policy import Policy, PolicyError
 
@@ -63,6 +64,16 @@ class Job:
     _cancel: bool = False
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
+    changed: threading.Condition = field(
+        default_factory=threading.Condition, repr=False
+    )
+    drained: threading.Event = field(default_factory=threading.Event, repr=False)
+    complete: threading.Event = field(default_factory=threading.Event, repr=False)
+    master: int | None = None
+    incomplete: bool = False
+    revision: str | None = None
+    history_error: bool = False
+
     # -- output buffering --------------------------------------------------
 
     def append(self, chunk: bytes) -> None:
@@ -72,6 +83,8 @@ class Job:
             excess = len(self._buf) - MAX_CAPTURE_BYTES
             if excess > 0:
                 del self._buf[:excess]
+        with self.changed:
+            self.changed.notify_all()
 
     def output_tail(self, max_bytes: int) -> tuple[str, int, int]:
         """Return (text, shown_bytes, total_bytes) for the most recent output."""
@@ -96,7 +109,10 @@ class Job:
 class JobManager:
     """Spawns and tracks background jobs. Thread-safe; jobs run in parallel."""
 
-    def __init__(self) -> None:
+    def __init__(self, capacity=8, history=None) -> None:
+        self.history = history
+        self.closed = False
+        self._slots = threading.BoundedSemaphore(capacity)
         self._jobs: dict[str, Job] = {}
         self._mlock = threading.Lock()
 
@@ -110,6 +126,8 @@ class JobManager:
         timeout: int,
         store: DynamicAllowlist | None,
         approver: Approver | None,
+        *,
+        interactive: bool = False,
     ) -> Job:
         """Authorize ``command`` and launch it detached. Raises PolicyError.
 
@@ -134,19 +152,43 @@ class JobManager:
             cwd=str(workdir),
             timeout=secs,
         )
+        if self.history:
+            from .history import revision
+
+            job.revision = revision(policy.root)
+        if self.closed:
+            raise PolicyError("job runner closed")
+        if not self._slots.acquire(blocking=False):
+            raise PolicyError("job capacity reached")
+        master = slave = None
         try:
-            proc = subprocess.Popen(  # noqa: S603 - argv validated, shell=False
+            if interactive:
+                import pty
+
+                master, slave = pty.openpty()
+            proc = subprocess.Popen(  # noqa: S603 - policy-authorized argv
                 argv,
                 cwd=str(workdir),
-                stdout=subprocess.PIPE,
+                stdin=slave if interactive else subprocess.DEVNULL,
+                stdout=slave if interactive else subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                start_new_session=True,  # own process group → killable as a unit
+                env=child_env(),
+                start_new_session=True,
                 bufsize=0,
             )
-        except FileNotFoundError:
-            raise PolicyError(f"program {argv[0]!r} was not found on PATH") from None
-        except OSError as exc:
+            job.master = master
+        except Exception as exc:
+            self._slots.release()
+            if master is not None:
+                os.close(master)
+            if isinstance(exc, FileNotFoundError):
+                raise PolicyError(
+                    f"program {argv[0]!r} was not found on PATH"
+                ) from None
             raise PolicyError(f"could not start job: {exc}") from None
+        finally:
+            if slave is not None:
+                os.close(slave)
 
         job._proc = proc
         job.pid = proc.pid
@@ -155,6 +197,8 @@ class JobManager:
             self._jobs[job.id] = job
         threading.Thread(target=self._pump, args=(job, proc), daemon=True).start()
         threading.Thread(target=self._monitor, args=(job, proc), daemon=True).start()
+        if self.closed:
+            self.cancel(job.id)
         return job
 
     def get(self, job_id: str) -> Job | None:
@@ -179,41 +223,67 @@ class JobManager:
         job = self._jobs.get(job_id)
         if job is None:
             return None
-        deadline = time.monotonic() + max(0.0, timeout)
-        while job.is_running and time.monotonic() < deadline:
-            time.sleep(0.25)
+        job.complete.wait(max(0, timeout))
         return job
 
-    # -- internals ---------------------------------------------------------
-
-    def _pump(self, job: Job, proc: subprocess.Popen) -> None:
-        """Drain the process's combined output into the job buffer until EOF."""
-        stream = proc.stdout
-        if stream is None:
-            return
+    def send(self, job_id, text):
+        job = self.get(job_id)
+        if not job or len(text.encode()) > 4096:
+            raise PolicyError("unknown job or oversized input")
+        with job._lock:
+            if not job.is_running or job.master is None:
+                raise PolicyError("no active PTY")
+            fd = os.dup(job.master)
         try:
-            while True:
-                chunk = stream.read(4096)
-                if not chunk:
-                    break
+            import select
+
+            if not select.select([], [fd], [], 0.25)[1]:
+                raise PolicyError("PTY not ready")
+            return os.write(fd, text.encode())
+        finally:
+            os.close(fd)
+
+    def _pump(self, job, proc):
+        try:
+            fd = job.master if job.master is not None else proc.stdout.fileno()
+            while chunk := os.read(fd, 16384):
                 job.append(chunk)
-        except (OSError, ValueError):
+        except OSError:
             pass
         finally:
-            try:
-                stream.close()
-            except OSError:
-                pass
+            if proc.stdout:
+                proc.stdout.close()
+            with job._lock:
+                if job.master is not None:
+                    os.close(job.master)
+                    job.master = None
+            job.drained.set()
 
     def _monitor(self, job: Job, proc: subprocess.Popen) -> None:
         """Wait for the process, enforcing the timeout, then set final status."""
+        # Wait on exit directly. A separate deadline avoids timed wait polling
+        # and still fires when a descendant keeps the output pipe open.
+        expired = threading.Event()
+
+        def expire():
+            if proc.poll() is None:
+                expired.set()
+                self._kill(proc)
+
+        timer = threading.Timer(job.timeout, expire)
+        timer.start()
         try:
-            rc = proc.wait(timeout=job.timeout)
-            timed_out = False
-        except subprocess.TimeoutExpired:
-            self._kill(proc)
             rc = proc.wait()
-            timed_out = True
+        finally:
+            timer.cancel()
+        timed_out = expired.is_set()
+        if not job.drained.wait(0.25):
+            job.incomplete = True
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
+            job.drained.wait(0.5)
         job.returncode = rc
         job.ended_at = time.time()
         if job._cancel:
@@ -223,6 +293,22 @@ class JobManager:
             job.append(f"\n[job timed out after {job.timeout}s]\n".encode())
         else:
             job.status = "succeeded" if rc == 0 else "failed"
+
+        if self.history:
+            try:
+                self.history.save(job)
+            except Exception:
+                job.history_error = True
+        self._slots.release()
+        job.complete.set()
+        with job.changed:
+            job.changed.notify_all()
+
+    def shutdown(self):
+        self.closed = True
+        for job in self.list():
+            if job.is_running:
+                self.cancel(job.id)
 
     def _kill(self, proc: subprocess.Popen) -> None:
         """SIGTERM the process group, then SIGKILL if it doesn't exit in time."""

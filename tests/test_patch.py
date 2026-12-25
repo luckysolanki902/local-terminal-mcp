@@ -137,9 +137,7 @@ def test_binary_target_refused(repo: Path) -> None:
     policy = Policy(root=repo, allow_write=True)
     (repo / "img.png").write_bytes(b"\x89PNG\x00\x00binary")
     with pytest.raises(PolicyError, match="binary"):
-        apply_patch(
-            policy, _wrap("*** Update File: img.png", "@@", "-x", "+y")
-        )
+        apply_patch(policy, _wrap("*** Update File: img.png", "@@", "-x", "+y"))
 
 
 def test_over_cap_input_refused(repo: Path) -> None:
@@ -162,3 +160,55 @@ def test_add_over_existing_refused(repo: Path) -> None:
     policy = Policy(root=repo, allow_write=True)
     with pytest.raises(PolicyError, match="already exists"):
         apply_patch(policy, _wrap("*** Add File: hello.py", "+nope"))
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        [],
+        ["*** Add File:  ", "+line"],
+        ["*** Update File: x", "*** Move to:  ", "+line"],
+        ["*** Add File: empty"],
+        ["*** Delete File: x", "unexpected"],
+        ["*** Delete File: x", "*** Delete File: x"],
+        [
+            "*** Update File: x",
+            "*** Move to: a",
+            "+x",
+            "*** Update File: y",
+            "*** Move to: a",
+            "+y",
+        ],
+    ],
+)
+def test_malformed_batch(lines):
+    with pytest.raises(PatchSyntaxError):
+        parse_patch(_wrap(*lines))
+
+
+def test_disk_failure_rolls_back(repo, monkeypatch):
+    original = Path.write_text
+
+    def interrupted(path, *args, **kwargs):
+        if path.name == "last":
+            raise OSError("disk full")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", interrupted)
+    before = {p.name: p.read_bytes() for p in repo.iterdir()}
+    with pytest.raises(PolicyError, match="rolled back"):
+        apply_patch(
+            Policy(repo, allow_write=True),
+            _wrap(
+                "*** Add File: created",
+                "+test",
+                "*** Update File: hello.py",
+                "@@ def hi():",
+                "-    return 1",
+                "+    return 3",
+                "*** Delete File: gone.txt",
+                "*** Add File: last",
+                "+line",
+            ),
+        )
+    assert {p.name: p.read_bytes() for p in repo.iterdir()} == before

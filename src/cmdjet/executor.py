@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .allowlist import DynamicAllowlist
 from .approvals import Approver, Decision
+from .environment import child_env
 from .imagegen import GeneratorConfigError, build_generator_argv
 from .policy import Policy, PolicyError
 
@@ -43,9 +44,7 @@ def _authorize(
 ) -> None:
     """Decide whether ``argv`` may run, asking the approver if needed."""
     if "/" in argv[0]:
-        raise PolicyError(
-            f"program {argv[0]!r} must be a bare name, not a path"
-        )
+        raise PolicyError(f"program {argv[0]!r} must be a bare name, not a path")
     # Path containment applies regardless of how the program is authorized.
     policy.check_path_args(argv)
 
@@ -91,6 +90,8 @@ def run_command(
             argv,
             cwd=workdir,
             capture_output=True,
+            env=child_env(),
+            stdin=subprocess.DEVNULL,
             text=True,
             timeout=policy.timeout_seconds,
             shell=False,
@@ -191,7 +192,7 @@ def read_image_payload(policy: Policy, path: str, max_bytes: int) -> tuple[bytes
 
     Small images are returned as-is (exact bytes). An image larger than
     ``max_bytes`` is downscaled to a JPEG that fits, so the model can still see
-    it — the original file on disk is never modified. Downscaling needs Pillow;
+    it — the original file on disk is never modified. Downscaling needs pyvips;
     without it, an oversized image is refused.
     """
     target = policy.resolve_path(path)
@@ -200,60 +201,50 @@ def read_image_payload(policy: Policy, path: str, max_bytes: int) -> tuple[bytes
     fmt = _IMAGE_FORMATS.get(target.suffix.lower())
     if fmt is None:
         raise PolicyError(
-            f"{path!r} is not a supported image "
-            f"({', '.join(sorted(IMAGE_EXTENSIONS))})"
+            f"{path!r} is not a supported image ({', '.join(sorted(IMAGE_EXTENSIONS))})"
         )
 
+    if target.stat().st_size > 64_000_000:
+        raise PolicyError("image exceeds 64 MB input limit")
     data = target.read_bytes()
     if len(data) <= max_bytes:
         return data, fmt
 
     try:
-        import io
-
-        from PIL import Image as PILImage
-    except ImportError:
-        raise PolicyError(
-            f"image is {len(data)} bytes; larger than the {max_bytes}-byte "
-            "limit (install the 'images' extra / pillow to auto-downscale)"
-        ) from None
-
-    orig = PILImage.open(io.BytesIO(data)).convert("RGB")
-    longest = max(orig.width, orig.height)
-    buf = io.BytesIO()
-    for target_side in (1600, 1280, 1024, 800, 640, 512, 400, 320, 256):
-        scale = min(1.0, target_side / longest)
-        w = max(1, int(orig.width * scale))
-        h = max(1, int(orig.height * scale))
-        im = orig if scale >= 1.0 else orig.resize((w, h))
-        buf = io.BytesIO()
-        im.save(buf, format="JPEG", quality=82)
-        if buf.tell() <= max_bytes:
-            return buf.getvalue(), "jpeg"
-    # Smallest attempt, even if still marginally over.
-    return buf.getvalue(), "jpeg"
+        import pyvips
+    except (ImportError, OSError):
+        raise PolicyError("install the 'images' extra to auto-downscale") from None
+    try:
+        original = pyvips.Image.new_from_buffer(data, "")
+        if original.width * original.height > 64_000_000:
+            raise PolicyError("image exceeds 64 megapixels")
+        for side in (1600, 1280, 1024, 800, 640, 512, 400, 320, 256):
+            thumb = pyvips.Image.thumbnail_buffer(data, side, size="down")
+            encoded = thumb.jpegsave_buffer(Q=82, strip=True)
+            if len(encoded) <= max_bytes:
+                return encoded, "jpeg"
+    except pyvips.Error:
+        raise PolicyError("could not decode image") from None
+    raise PolicyError("no thumbnail fits the requested byte limit")
 
 
 def _image_dimensions(target: Path, served: bytes, downscaled: bool) -> str:
     try:
-        import io
-
-        from PIL import Image as PILImage
-    except ImportError:
-        return "dimensions: unknown (install the 'images' extra / pillow)"
+        import pyvips
+    except (ImportError, OSError):
+        return "dimensions: unknown (install the 'images' extra)"
     try:
-        with PILImage.open(target) as im:
-            ow, oh = im.size
-    except (OSError, ValueError):
+        raw = target.read_bytes() if downscaled else served
+        orig = pyvips.Image.new_from_buffer(raw, "")
+        if not downscaled:
+            return f"dimensions: {orig.width}x{orig.height}"
+        small = pyvips.Image.new_from_buffer(served, "")
+        return (
+            f"dimensions: {small.width}x{small.height} "
+            f"(original {orig.width}x{orig.height}, downscaled)"
+        )
+    except (pyvips.Error, OSError):
         return "dimensions: unknown"
-    if not downscaled:
-        return f"dimensions: {ow}x{oh}"
-    try:
-        with PILImage.open(io.BytesIO(served)) as im:
-            sw, sh = im.size
-        return f"dimensions: {sw}x{sh} (original {ow}x{oh}, downscaled)"
-    except (OSError, ValueError):
-        return f"dimensions: original {ow}x{oh} (downscaled)"
 
 
 def describe_image(policy: Policy, path: str, served: bytes, served_fmt: str) -> str:
@@ -295,8 +286,7 @@ def resolve_image(policy: Policy, path: str) -> Path:
         raise PolicyError(f"{path!r} is not a file")
     if target.suffix.lower() not in IMAGE_EXTENSIONS:
         raise PolicyError(
-            f"{path!r} is not a supported image "
-            f"({', '.join(sorted(IMAGE_EXTENSIONS))})"
+            f"{path!r} is not a supported image ({', '.join(sorted(IMAGE_EXTENSIONS))})"
         )
     size = target.stat().st_size
     if size > IMAGE_READ_MAX_BYTES:
@@ -333,6 +323,8 @@ def generate_image(
         completed = subprocess.run(  # noqa: S603 - argv from operator template
             argv,
             cwd=policy.root,
+            env=child_env(),
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=timeout_seconds,
@@ -519,8 +511,7 @@ def resolve_download(policy: Policy, path: str) -> Path:
         raise PolicyError(f"{path!r} is not a file")
     if target.suffix.lower() not in IMAGE_EXTENSIONS:
         raise PolicyError(
-            f"{path!r} is not a supported image "
-            f"({', '.join(sorted(IMAGE_EXTENSIONS))})"
+            f"{path!r} is not a supported image ({', '.join(sorted(IMAGE_EXTENSIONS))})"
         )
     return target
 
