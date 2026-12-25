@@ -1,36 +1,54 @@
-# CmdJet 2.0
+# CmdJet
 
-Run a test suite once. Ask for the failures, follow new output, or compare the result with an earlier run. Your agent can do all three without running the command again.
+**Run parallel terminal jobs from your AI agent. Read only what changed.**
 
-[Install](INSTALL.md) · [Benchmarks](bench/README.md) · [Eight audits](docs/audits.md) · [Security](SECURITY.md) · [Full tool reference](REFERENCE.md)
+Start a build, run independent checks together and follow the failing step without sending the entire log back to the model. CmdJet exposes four tools in compact mode and runs locally over MCP.
 
-> **Renamed from local-terminal-mcp.** Install from this checkout to use `cmdjet`. Existing `local-terminal-mcp` commands and `LTMCP_*` variables still work. New `CMDJET_*` settings take precedence.
+[Install](#install) · [Benchmarks](https://github.com/luckysolanki902/cmdjet/blob/main/bench/README.md) · [Security](https://github.com/luckysolanki902/cmdjet/blob/main/SECURITY.md) · [Releases](https://github.com/luckysolanki902/cmdjet/releases) · [Glama listing under the former name](https://glama.ai/mcp/servers/luckysolanki902/local-terminal-mcp)
 
-## Try the four-tool server
+## Install
 
-Use Python 3.11+ on Linux or macOS. Install this preview from the repository.
+Choose one method. The npm and native builds include Python. Your project tools such as Git, Node and pytest still need to be available on PATH.
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install .
-.venv/bin/cmdjet --compact --root "$PWD" --doctor
-```
+| Method | Check your installation |
+|---|---|
+| npm with Node 18+ | `npx -y cmdjet@2.0.0 --version` |
+| Python 3.11+ with uv | `uvx --python 3.13 cmdjet@2.0.0 --version` |
+| pipx | `pipx install cmdjet==2.0.0` |
+| Homebrew | `brew install luckysolanki902/tap/cmdjet` |
+| GitHub Releases | [Standalone downloads, SHA256SUMS and startup measurements](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.0.0) |
+| Container | `docker pull ghcr.io/luckysolanki902/cmdjet:2.0.0` |
 
-Add this server to your client's MCP configuration. Replace both absolute paths.
-Use a trusted checkout and make sure pytest is on the server's PATH.
+Native packages target macOS and glibc Linux on x64 and ARM64. npm installs the matching runtime as an optional dependency, so keep optional dependencies enabled. Native builds omit optional image downscaling. Install `cmdjet[images]==2.0.0` with Python for that feature. The macOS downloads are not notarized.
+
+### Connect an MCP client
+
+Change `/absolute/project` to a trusted project directory. Start with a narrow allowlist. The example below permits Git and pytest, both of which can execute project code.
 
 ```json
 {
   "mcpServers": {
     "cmdjet": {
-      "command": "/absolute/path/.venv/bin/cmdjet",
-      "args": ["--compact", "--root", "/absolute/project", "--allow-commands", "git,pytest"]
+      "command": "npx",
+      "args": ["-y", "cmdjet@2.0.0", "--compact", "--root", "/absolute/project", "--allow-commands", "git,pytest"]
     }
   }
 }
 ```
 
-**Programs run with your account's privileges.** A command allowlist cannot contain project code. For an isolated read-only workspace, build with `docker build -t cmdjet:2 .` and run [isolated.sh](examples/isolated.sh) with a disposable checkout. The image includes Git and ripgrep. Add your project's test environment separately.
+For Python, use `uvx` as the command and replace the first two arguments with `"--python", "3.13", "cmdjet@2.0.0"`. For an installed CLI use `cmdjet` and begin the arguments at `--compact`. Verify the root with `cmdjet --compact --root "$PWD" --doctor`.
+
+**Programs run with your account's privileges.** Use a disposable checkout without credentials. For a read-only container with networking disabled, see [the isolation script](https://github.com/luckysolanki902/cmdjet/blob/main/examples/isolated.sh). The image includes Git and ripgrep.
+
+Upgrading from local-terminal-mcp? The previous CLI and LTMCP_ variables are supported by the Python package. CMDJET_ settings take precedence.
+
+<!-- mcp-name: io.github.luckysolanki902/cmdjet -->
+
+## Startup and download size
+
+Each trial launches a fresh process and waits for the MCP initialization response. The harness then lists all four compact tools and verifies a real command. The first launch, medians and raw samples for each target are [release assets](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.0.0). Installation, download time and model calls are excluded. File caches are not cleared between trials.
+
+The single-file executable extracts its runtime at startup. npm and Homebrew install the runtime once. [Reproduce the comparison](https://github.com/luckysolanki902/cmdjet/blob/main/release/README.md).
 
 ## Give the agent a plan
 
@@ -52,8 +70,8 @@ Send this to `terminal_execute`. The first two checks can overlap. The last runs
 | terminal_help | `{"topic":"plan"}` | Detailed schema on demand |
 
 - **Read incrementally.** Pass back `next` as `after`. Use raw mode for detail and check `lost`, `more`, `incomplete` and `truncated`. Filtered views advance over scanned data. Revisit `raw_after` for context. The rolling log holds about 2 MB per job. Summary and error detection are heuristic. Both budget fields cap text bytes, excluding metadata. The token budget uses a conservative byte bound.
-- **Coordinate work.** Plans support 16 steps, up to eight parallel workers, named exclusive resources and literal readiness strings. Ready services occupy job slots until they exit or the plan cleans up. Leave spare capacity. Readiness records a moment, not continued health. Use `stop_plan` to cancel. Plans require static authorization. [Webpilot example](examples/webpilot.json) requires npm, node and [docs-check.json](examples/docs-check.json) in the project root.
-- **Follow changes.** Observe with `match` and `wait` for a log message. Manage with `watch` using a relative path as id and the previous stamp as value. Use `reserve`, `leases` and `release` for advisory coordination on one server. Return the reservation token as value. For separate edits use [a Git worktree](examples/agent-worktree.sh).
+- **Coordinate work.** Plans support 16 steps, up to eight parallel workers, named exclusive resources and literal readiness strings. Ready services occupy job slots until they exit or the plan cleans up. Leave spare capacity. Readiness records a moment, not continued health. Use `stop_plan` to cancel. Plans require static authorization. [Webpilot example](https://github.com/luckysolanki902/cmdjet/blob/main/examples/webpilot.json) requires npm, node and [docs-check.json](https://github.com/luckysolanki902/cmdjet/blob/main/examples/docs-check.json) in the project root.
+- **Follow changes.** Observe with `match` and `wait` for a log message. Manage with `watch` using a relative path as id and the previous stamp as value. Use `reserve`, `leases` and `release` for advisory coordination on one server. Return the reservation token as value. For separate edits use [a Git worktree](https://github.com/luckysolanki902/cmdjet/blob/main/examples/agent-worktree.sh).
 - **Keep context.** Set `--history /private/external/directory` for up to 100 completed jobs per project and mode. Use a private directory (0700). Comparisons show diagnostic fingerprints by default. Add `--history-excerpts` only if retaining potentially sensitive lines is acceptable. Manage with `history`, then `compare` using the current ID and baseline ID as value. Comparisons require matching commands and directories. Git revisions are best effort. Job streams survive HTTP reconnects within a running server only.
 - **Interact locally.** Enable `--pty` over stdio and execute with `interactive:true`. Use `send` with a job ID and input as value. Use `list` and `cancel` to manage jobs. Omit `--compact` for the original file, editing and image tools. HTTP rejects unrestricted command mode.
 
@@ -70,7 +88,7 @@ Median warm call time in milliseconds on one Apple Silicon Mac. Each cell covers
 | Forge | 21.7 | 295.6 | 307.3 | 1,089.5 | 54/54 | 54/54 |
 | Context Mode | 21.1 | 300.0 | 302.8 | 954 | 54/54 | 54/54 |
 
-The short summary preserves the requested count and drops per-test detail. The shell led two tasks. Context Mode narrowly led verbose tests. Small timing differences can reflect noise. All tools returned the expected revisions and passing counts. These checks do not measure diagnosis of broken builds, long-term uptime or total agent cost. [Inspect all 324 trials and reproduce them](bench/README.md).
+The short summary preserves the requested count and drops per-test detail. The shell led two tasks. Context Mode narrowly led verbose tests. Small timing differences can reflect noise. All tools returned the expected revisions and passing counts. These checks do not measure diagnosis of broken builds, long-term uptime or total agent cost. [Inspect all 324 trials and reproduce them](https://github.com/luckysolanki902/cmdjet/blob/main/bench/README.md).
 
 ### What happens when a build breaks?
 
@@ -82,8 +100,8 @@ We ran **108 additional calls** against historical Flask and Jinja regressions a
 | Jinja variable tracking | 101 | 473 | 108 |
 | Hiredis compiler error | 97 | 499 | 499 |
 
-[All six clients, latency, raw samples and fixed controls](bench/README.md#historical-failures). Timings varied with machine load. Only the diagnostic text was scored. The tools did not attempt repairs.
+[All six clients, latency, raw samples and fixed controls](https://github.com/luckysolanki902/cmdjet/blob/main/bench/README.md#historical-failures). Timings varied with machine load. Only the diagnostic text was scored. The tools did not attempt repairs.
 
 ## Contribute
 
-Install with `python -m pip install -e '.[dev]'`, run `ruff check .` and `pytest -q --cov=cmdjet --cov-fail-under=90`. See [Contributing](CONTRIBUTING.md) and the [MIT license](LICENSE).
+Install with `python -m pip install -e '.[dev]'`, run `ruff check .` and `pytest -q --cov=cmdjet --cov-fail-under=90`. See [Contributing](https://github.com/luckysolanki902/cmdjet/blob/main/CONTRIBUTING.md) and the [MIT license](https://github.com/luckysolanki902/cmdjet/blob/main/LICENSE).

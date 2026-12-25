@@ -7,7 +7,7 @@
   "repository": {"url": "https://github.com/luckysolanki902/cmdjet", "source": "github"},
   "websiteUrl": "https://github.com/luckysolanki902/cmdjet#readme",
   "packages": [{
-    "registryType": "npm",
+    "registryType": "pypi",
     "identifier": "cmdjet",
     "version": "2.0.0",
     "transport": {"type":"stdio"},

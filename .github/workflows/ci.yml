@@ -67,7 +67,7 @@ jobs:
       - run: |
           docker build -t cmdjet:2 .
           docker run --rm --network none --read-only --cap-drop ALL --tmpfs /tmp cmdjet:2 --doctor
-          examples/isolated.sh "$PWD" </dev/null
+          CMDJET_IMAGE=cmdjet:2 examples/isolated.sh "$PWD" </dev/null
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp --entrypoint python cmdjet:2 -c '
           import os, pathlib
           assert os.getuid() == 65532

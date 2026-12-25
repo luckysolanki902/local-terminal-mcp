@@ -2,7 +2,6 @@ name: Release
 on:
   push:
     tags: ['v*']
-    branches: ['release/cmdjet-2']
   workflow_dispatch:
 permissions:
   contents: read
@@ -71,8 +70,7 @@ jobs:
           python release/pack.py wrapper
           npm pack ./dist/package --pack-destination dist/assets
           cp server.json LICENSE dist/assets
-          cp release/npm/cmdjet.cjs /tmp/cmdjet.cjs
-          node --check /tmp/cmdjet.cjs
+          node --check release/npm/cmdjet.cjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: packages
@@ -159,3 +157,25 @@ jobs:
           echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           image=ghcr.io/luckysolanki902/cmdjet
           docker buildx build --platform linux/amd64,linux/arm64 --push -t "$image:${GITHUB_REF_NAME#v}" -t "$image:latest" --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" .
+  registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Publish the verified PyPI server to the MCP Registry
+        run: |
+          curl --retry 3 -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/mcp-publisher_linux_amd64.tar.gz -o publisher.tgz
+          echo 'f4d61a0bff64fb829bb9be5baaa09e9d1fa3f63ada3f25d2017ce3a4109ba694  publisher.tgz' | sha256sum --check
+          tar -xzf publisher.tgz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          for delay in 5 15 30 60; do
+            sleep "$delay"
+            ./mcp-publisher publish && exit 0
+          done
+          exit 1

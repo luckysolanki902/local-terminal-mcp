@@ -9,6 +9,10 @@ plus (optionally) auto-saving ChatGPT's own generated images into your repo.
 
 ## 1. Install the server
 
+Start with [package installs and native binaries](https://github.com/luckysolanki902/cmdjet#install) or use the source checkout below. If using an installed CLI, run `command -v cmdjet` to find the executable for your MCP client.
+
+### From a checkout
+
 Requires Python 3.11+. The optional images extra now uses pyvips with
 bundled libvips. Reinstall the extra when upgrading. Large previews enforce
 64 MB input and 64 megapixel decoding limits. If no JPEG thumbnail fits
