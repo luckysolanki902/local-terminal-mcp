@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp import executor
-from local_terminal_mcp.policy import Policy, PolicyError
+from cmdjet import executor
+from cmdjet.policy import Policy, PolicyError
 
 
 @pytest.fixture()
@@ -95,7 +95,7 @@ def test_list_directory(repo: Path) -> None:
 
 
 def test_move_file(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
     policy = Policy(root=repo, allow_write=True)
     executor.move_file(policy, "a.txt", "sub/moved.txt")
     assert (repo / "sub" / "moved.txt").read_text() == "hello"
@@ -103,7 +103,7 @@ def test_move_file(repo) -> None:
 
 
 def test_copy_file(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
     policy = Policy(root=repo, allow_write=True)
     executor.copy_file(policy, "a.txt", "copy.txt")
     assert (repo / "copy.txt").read_text() == "hello"
@@ -111,21 +111,21 @@ def test_copy_file(repo) -> None:
 
 
 def test_move_requires_write(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
     policy = Policy(root=repo, allow_write=False)
     with pytest.raises(PolicyError, match="write operations are disabled"):
         executor.move_file(policy, "a.txt", "b.txt")
 
 
 def test_move_cannot_escape_root(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
     policy = Policy(root=repo, allow_write=True)
     with pytest.raises(PolicyError):
         executor.move_file(policy, "a.txt", "../escape.txt")
 
 
 def test_move_missing_src(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
     policy = Policy(root=repo, allow_write=True)
     with pytest.raises(PolicyError, match="does not exist"):
         executor.move_file(policy, "nope.txt", "x.txt")

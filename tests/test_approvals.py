@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp import executor
-from local_terminal_mcp.allowlist import DynamicAllowlist
-from local_terminal_mcp.approvals import (
+from cmdjet import executor
+from cmdjet.allowlist import DynamicAllowlist
+from cmdjet.approvals import (
     AutoDenyApprover,
     Decision,
     FileApprovalQueue,
     parse_decision,
 )
-from local_terminal_mcp.policy import Policy, PolicyError
+from cmdjet.policy import Policy, PolicyError
 
 # -- decision parsing ------------------------------------------------------
 

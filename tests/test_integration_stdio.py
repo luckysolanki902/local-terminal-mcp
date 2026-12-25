@@ -9,8 +9,8 @@ from pathlib import Path
 from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
-from local_terminal_mcp.allowlist import DynamicAllowlist
-from local_terminal_mcp.approvals import Decision, FileApprovalQueue
+from cmdjet.allowlist import DynamicAllowlist
+from cmdjet.approvals import Decision, FileApprovalQueue
 
 
 def _text(result) -> str:
@@ -24,7 +24,7 @@ async def test_stdio_roundtrip(tmp_path: Path) -> None:
 
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "local_terminal_mcp", "--root", str(tmp_path)],
+        args=["-m", "cmdjet", "--root", str(tmp_path)],
     )
 
     async with stdio_client(params) as (read, write):
@@ -57,7 +57,7 @@ async def test_stdio_apply_patch_roundtrip(tmp_path: Path) -> None:
         command=sys.executable,
         args=[
             "-m",
-            "local_terminal_mcp",
+            "cmdjet",
             "--root",
             str(tmp_path),
             "--allow-write",
@@ -93,7 +93,7 @@ async def test_stdio_session_cd_persists(tmp_path: Path) -> None:
 
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "local_terminal_mcp", "--root", str(tmp_path)],
+        args=["-m", "cmdjet", "--root", str(tmp_path)],
     )
 
     async with stdio_client(params) as (read, write):
@@ -128,7 +128,7 @@ async def test_stdio_write_build_workflow(tmp_path: Path) -> None:
     params = StdioServerParameters(
         command=sys.executable,
         args=[
-            "-m", "local_terminal_mcp",
+            "-m", "cmdjet",
             "--root", str(tmp_path),
             "--allow-write",
             "--allow-commands", "git *,ls *,cat *,tree,find *",
@@ -192,7 +192,7 @@ async def test_stdio_binary_write_and_image_read(tmp_path: Path) -> None:
     )
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "local_terminal_mcp", "--root", str(tmp_path), "--allow-write"],
+        args=["-m", "cmdjet", "--root", str(tmp_path), "--allow-write"],
     )
 
     async with stdio_client(params) as (read, write):
@@ -229,7 +229,7 @@ async def test_stdio_approval_always_persists(tmp_path: Path) -> None:
     params = StdioServerParameters(
         command=sys.executable,
         args=[
-            "-m", "local_terminal_mcp",
+            "-m", "cmdjet",
             "--root", str(root),
             "--allow-commands", "echo",  # 'date' is NOT allowed
             "--approval", "file",

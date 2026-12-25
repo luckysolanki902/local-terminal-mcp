@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp.policy import Policy, PolicyError
-from local_terminal_mcp.sessions import SessionManager
+from cmdjet.policy import Policy, PolicyError
+from cmdjet.sessions import SessionManager
 
 # -- pattern allowlist through Policy --------------------------------------
 

@@ -1,5 +1,5 @@
 // Content script: saves ChatGPT-generated images into your local repo via the
-// local-terminal-mcp /upload endpoint. The browser already holds the rendered
+// cmdjet /upload endpoint. The browser already holds the rendered
 // image bytes (as blobs), so we fetch them and hand them to the background
 // worker, which POSTs them to the local server.
 //

@@ -1,6 +1,6 @@
-# Social posts — local-terminal-mcp
+# Social posts — cmdjet
 
-**Repo:** https://github.com/luckysolanki902/local-terminal-mcp
+**Repo:** https://github.com/luckysolanki902/cmdjet
 **Demo screenshot:** `./post-demo.jpg` (ChatGPT running real commands on my Mac + finding a security gap)
 **Note:** This file is intentionally NOT committed.
 
@@ -37,7 +37,7 @@ Read-only by default. You allowlist exactly what it can touch.
 
 5/ It's open source (MIT). Works with ChatGPT, Claude Desktop, and Claude Code.
 
-⭐ https://github.com/luckysolanki902/local-terminal-mcp
+⭐ https://github.com/luckysolanki902/cmdjet
 
 ---
 
@@ -47,7 +47,7 @@ I spent an afternoon connecting ChatGPT directly to my Mac's terminal — safely
 
 I built a small, security-first MCP server (~700 lines) that exposes a handful of **allowlisted** commands to any MCP client. Then I added it to ChatGPT as a custom connector over a Cloudflare tunnel.
 
-Then I asked ChatGPT one thing: *"Using only the Local Terminal connector, analyze this repo like a senior engineer."*
+Then I asked ChatGPT one thing: *"Using only the CmdJet connector, analyze this repo like a senior engineer."*
 
 It did — on my machine:
 → Ran git, ripgrep, cat, find, wc through the connector
@@ -63,7 +63,7 @@ Two things make this worth sharing:
 
 It's open source under MIT and works with ChatGPT, Claude Desktop, and Claude Code.
 
-👉 https://github.com/luckysolanki902/local-terminal-mcp
+👉 https://github.com/luckysolanki902/cmdjet
 
 What would you point it at first — your codebase, or a local asset pipeline?
 
@@ -71,7 +71,7 @@ What would you point it at first — your codebase, or a local asset pipeline?
 
 ## The ChatGPT response captured in the screenshot
 
-**Prompt:** "Using ONLY the Local Terminal connector (running on my Mac), analyze this repo like a senior engineer. Run whatever you need (git, rg, cat, find, wc). Then give me: (1) one line on what it is, (2) its security model in 3 bullets, (3) total Python lines of code, (4) the single best improvement. Keep it tight."
+**Prompt:** "Using ONLY the CmdJet connector (running on my Mac), analyze this repo like a senior engineer. Run whatever you need (git, rg, cat, find, wc). Then give me: (1) one line on what it is, (2) its security model in 3 bullets, (3) total Python lines of code, (4) the single best improvement. Keep it tight."
 
 **ChatGPT (Worked for 53s):**
 

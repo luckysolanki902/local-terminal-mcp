@@ -82,7 +82,7 @@ def build_server(config: ServerConfig) -> MCPServer:
             "import_recent_images or import_file to bring it into the repo."
         )
     mcp = MCPServer(
-        "local-terminal-mcp",
+        "cmdjet",
         version=__version__,
         instructions="\n\n".join(parts),
     )

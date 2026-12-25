@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp import executor
-from local_terminal_mcp.policy import Policy, PolicyError
+from cmdjet import executor
+from cmdjet.policy import Policy, PolicyError
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
 

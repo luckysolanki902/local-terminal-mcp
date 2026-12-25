@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp import executor
-from local_terminal_mcp.imagegen import GeneratorConfigError, build_generator_argv
-from local_terminal_mcp.policy import Policy, PolicyError
+from cmdjet import executor
+from cmdjet.imagegen import GeneratorConfigError, build_generator_argv
+from cmdjet.policy import Policy, PolicyError
 
 # A minimal valid 1x1 PNG.
 PNG_1X1 = base64.b64decode(

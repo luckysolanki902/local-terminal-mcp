@@ -15,7 +15,7 @@ Two approvers are provided:
   run the server attached to a terminal.
 - :class:`FileApprovalQueue` coordinates through a directory so approvals work
   even when the server runs backgrounded (e.g. behind a tunnel). A separate
-  ``local-terminal-mcp approve/deny`` CLI writes the decision.
+  ``cmdjet approve/deny`` CLI writes the decision.
 
 A remote caller can only *request*; the decision is always made locally.
 """
@@ -65,7 +65,7 @@ class TTYApprover:
 
     def request(self, program: str, command: str) -> Decision:
         prompt = (
-            f"\n[local-terminal-mcp] approval needed\n"
+            f"\n[cmdjet] approval needed\n"
             f"  command: {command}\n"
             f"  program: {program!r} (not on the allowlist)\n"
             f"  [o]nce / [a]lways / [d]eny (default deny): "
