@@ -21,6 +21,28 @@ Choose one method. The npm and native builds include Python. Your project tools 
 
 Native packages target macOS and glibc Linux on x64 and ARM64. npm installs the matching runtime as an optional dependency, so keep optional dependencies enabled. Native builds omit optional image downscaling. Install `cmdjet[images]==2.0.0` with Python for that feature. The macOS downloads are not notarized.
 
+### Preview CmdJet 2.1
+
+The install commands above use the stable 2.0 release. The 2.1 branch adds
+**Lite** for local agents that use the four compact tools. Run
+`python -m cmdjet --lite` from a 2.1 installation or use the separate
+`cmdjet-lite` download for the smaller footprint. The Lite bundle includes
+Python and starts without extracting an executable on every launch.
+
+Lite uses the same command policies, approvals, workflow scheduler and output
+limits. It serves tools over stdio only, accepts frames up to 1 MiB and
+handles up to 16 simultaneous calls. Use `terminal_manage` for job cancellation.
+Use the full server for HTTP, file and image tools, and SDK transport features.
+
+**Windows x64** builds include `cmdjet-win32-x64.exe` and
+`cmdjet-lite-win32-x64.exe`. To use the faster installed runtime,
+extract the corresponding `.tar.gz` into a new directory and keep the
+`bin` folder intact. In PowerShell, verify the archive with
+`Get-FileHash .\cmdjet-lite-win32-x64.tar.gz -Algorithm SHA256`
+against SHA256SUMS, then run `.\bin\cmdjet-lite.exe --doctor`.
+Allow native executables such as `git` on PATH. Windows batch files,
+shell built-ins and PTY sessions are unsupported. Windows builds are unsigned.
+
 ### Connect an MCP client
 
 Change `/absolute/project` to a trusted project directory. Start with a narrow allowlist. The example below permits Git and pytest, both of which can execute project code.

@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 
 from .allowlist import DynamicAllowlist
 from .approvals import Approver
-from .environment import child_env
+from .environment import child_env, resolve_program
 from .executor import _authorize
 from .policy import Policy, PolicyError
 
@@ -138,6 +138,7 @@ class JobManager:
         if "/" in argv[0]:
             raise PolicyError(f"program {argv[0]!r} must be a bare name, not a path")
         _authorize(policy, argv, command, store, approver)
+        resolve_program(argv)
 
         workdir = policy.resolve_path(cwd) if cwd else policy.root
         if not workdir.is_dir():
@@ -173,7 +174,7 @@ class JobManager:
                 stdout=slave if interactive else subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 env=child_env(),
-                start_new_session=True,
+                start_new_session=os.name == "posix",
                 bufsize=0,
             )
             job.master = master
@@ -280,7 +281,8 @@ class JobManager:
         if not job.drained.wait(0.25):
             job.incomplete = True
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
+                if os.name == "posix":
+                    os.killpg(proc.pid, signal.SIGKILL)
             except OSError:
                 pass
             job.drained.wait(0.5)
@@ -312,6 +314,29 @@ class JobManager:
 
     def _kill(self, proc: subprocess.Popen) -> None:
         """SIGTERM the process group, then SIGKILL if it doesn't exit in time."""
+        if os.name == "nt":
+            if proc.poll() is not None:
+                return
+            try:
+                subprocess.run(  # noqa: S603
+                    [
+                        os.path.join(
+                            os.environ["SystemRoot"], "System32", "taskkill.exe"
+                        ),
+                        "/T",
+                        "/F",
+                        "/PID",
+                        str(proc.pid),
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+            if proc.poll() is None:
+                proc.kill()
+            return
         try:
             pgid = os.getpgid(proc.pid)
         except (ProcessLookupError, OSError):

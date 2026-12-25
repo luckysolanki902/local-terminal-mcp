@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 python -m PyInstaller --noconfirm --"${1:-onefile}" --clean --noupx \
-  --name cmdjet --specpath build --distpath "dist/${1:-onefile}" \
+  --paths src --name cmdjet --specpath build --distpath "dist/${1:-onefile}" \
   --collect-data jsonschema_specifications --collect-data mcp \
   --copy-metadata mcp --hidden-import uvicorn.logging \
   --hidden-import uvicorn.loops.auto --hidden-import uvicorn.protocols.http.auto \

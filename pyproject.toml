@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cmdjet"
-version = "2.0.0"
+version = "2.1.0"
 description = "Run parallel jobs, follow incremental logs and compare test failures from an MCP client."
 readme = "README.md"
 requires-python = ">=3.11"

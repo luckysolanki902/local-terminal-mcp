@@ -3,13 +3,13 @@
   "name": "io.github.luckysolanki902/cmdjet",
   "title": "CmdJet",
   "description": "Run parallel terminal jobs, read incremental logs and compare failures from an MCP client.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "repository": {"url": "https://github.com/luckysolanki902/cmdjet", "source": "github"},
   "websiteUrl": "https://github.com/luckysolanki902/cmdjet#readme",
   "packages": [{
     "registryType": "pypi",
     "identifier": "cmdjet",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "transport": {"type":"stdio"},
     "packageArguments": [{"type":"positional","value":"--compact"}]
   }]
