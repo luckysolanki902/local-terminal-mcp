@@ -2,7 +2,7 @@
 
 This project vendors one third-party source file:
 
-## src/local_terminal_mcp/apply_diff.py
+## src/cmdjet/apply_diff.py
 
 Vendored unmodified (except a header comment) from the OpenAI Agents SDK
 (https://github.com/openai/openai-agents-python), `src/agents/apply_diff.py`

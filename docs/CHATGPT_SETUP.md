@@ -1,6 +1,6 @@
 # Connecting to ChatGPT — exact setup
 
-This is the precise, tested procedure for using `local-terminal-mcp` as a custom
+This is the precise, tested procedure for using `cmdjet` as a custom
 connector in ChatGPT, so ChatGPT can analyse a local codebase on your Mac.
 
 ChatGPT's *Create custom MCP server* dialog only offers **OAuth** or **No
@@ -17,7 +17,7 @@ exists only at that secret path, and probes of the bare `/mcp` return `404`.
 ## Prerequisites
 
 - A ChatGPT plan with the custom-MCP feature (Plus/Pro/Team/Enterprise/Edu).
-- `local-terminal-mcp` installed (see the main [README](../README.md#install)).
+- `cmdjet` installed (see the main [README](../README.md#install)).
 - A tunnel that gives a public HTTPS URL: **cloudflared** or **ngrok**.
 
 ---
@@ -25,14 +25,14 @@ exists only at that secret path, and probes of the bare `/mcp` return `404`.
 ## Step 1 — start the server with a secret path
 
 ```bash
-cd /path/to/local-terminal-mcp
+cd /path/to/cmdjet
 source .venv/bin/activate
 
 SECRET="$(openssl rand -hex 16)"              # the capability secret
 PORT=3003                                     # a port your tunnel routes
 echo "MCP path: /mcp/$SECRET"
 
-local-terminal-mcp \
+cmdjet \
   --transport http --host 127.0.0.1 --port "$PORT" \
   --root /path/to/the/repo/you/want/to/analyse \
   --auth path --mcp-path "/mcp/$SECRET" \
@@ -96,7 +96,7 @@ curl -s -X POST "$BASE$SECRET_PATH" \
 ```
 
 The third call should return a line containing
-`"serverInfo":{"name":"local-terminal-mcp",...}`.
+`"serverInfo":{"name":"cmdjet",...}`.
 
 ---
 
@@ -105,15 +105,15 @@ The third call should return a line containing
 1. Open **ChatGPT → Plugins** (left sidebar).
 2. Top-right **Add ▾** → **Create custom MCP server**.
 3. Fill the dialog:
-   - **Name**: `Local Terminal`
+   - **Name**: `CmdJet`
    - **Connection**: leave on **Server URL**.
    - **Server URL**: `https://<your-public-hostname>/mcp/<SECRET>`
    - **Authentication**: select **No authentication**.
 4. Tick **I understand and want to continue**.
-5. Click **Create as a plugin**, then **Connect Local Terminal** on the consent
+5. Click **Create as a plugin**, then **Connect CmdJet** on the consent
    screen.
 
-You should see **"Local Terminal is now connected"** and a new icon in the
+You should see **"CmdJet is now connected"** and a new icon in the
 *Installed* row.
 
 ---
@@ -123,7 +123,7 @@ You should see **"Local Terminal is now connected"** and a new icon in the
 Start a **New chat** and send:
 
 ```
-Use the Local Terminal connector. Call run_command with "git log --oneline -n 5",
+Use the CmdJet connector. Call run_command with "git log --oneline -n 5",
 then call list_directory on ".". Show me the raw tool output from both calls.
 ```
 
@@ -141,12 +141,12 @@ To see the security boundary, ask it to run something off the allowlist (e.g.
 
 ```bash
 # stop
-pkill -f local-terminal-mcp
+pkill -f cmdjet
 pkill -f "cloudflared tunnel run"        # or stop your ngrok process
 
 # restart from the saved config (.env)
 set -a; source .env; set +a
-local-terminal-mcp        # reads LTMCP_* from the environment
+cmdjet        # reads CMDJET_* from the environment
 ```
 
 Rotate the secret any time by generating a new `SECRET`, restarting the server

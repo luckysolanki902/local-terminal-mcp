@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp.jobs import (
+from cmdjet.jobs import (
     DEFAULT_JOB_TIMEOUT,
     MAX_JOB_TIMEOUT,
     JobManager,
 )
-from local_terminal_mcp.policy import Policy, PolicyError
+from cmdjet.policy import Policy, PolicyError
 
 ALLOWED = frozenset({"printf", "sleep", "sh", "echo"})
 

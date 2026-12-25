@@ -10,10 +10,10 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from local_terminal_mcp.auth import HEALTH_PATH, BearerAuthMiddleware, health_endpoint
-from local_terminal_mcp.config import ServerConfig
-from local_terminal_mcp.policy import Policy
-from local_terminal_mcp.server import build_server
+from cmdjet.auth import HEALTH_PATH, BearerAuthMiddleware, health_endpoint
+from cmdjet.config import ServerConfig
+from cmdjet.policy import Policy
+from cmdjet.server import build_server
 
 
 @pytest.fixture()

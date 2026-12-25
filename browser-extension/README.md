@@ -1,7 +1,7 @@
-# ChatGPT → Local MCP Image Saver (browser extension)
+# ChatGPT → CmdJet Image Saver (browser extension)
 
 Saves **ChatGPT-generated images** straight into your local repo via
-`local-terminal-mcp` — including images made by ChatGPT's own image skill,
+`cmdjet` — including images made by ChatGPT's own image skill,
 which otherwise can't be saved through a connector.
 
 ## Why this is needed
@@ -14,7 +14,7 @@ server's `/upload` endpoint, which writes them into your repo at full quality.
 ```
 ChatGPT renders image (blob)  →  extension fetches the bytes
      →  POST to  http://localhost:PORT/mcp/<secret>/upload?path=assets/x.png
-     →  local-terminal-mcp writes the file into your repo  ✅
+     →  cmdjet writes the file into your repo  ✅
 ```
 
 ## Setup
@@ -23,7 +23,7 @@ ChatGPT renders image (blob)  →  extension fetches the bytes
 
    ```bash
    SECRET="$(openssl rand -hex 16)"
-   local-terminal-mcp --transport http --port 3003 --root /path/to/your/repo \
+   cmdjet --transport http --port 3003 --root /path/to/your/repo \
      --auth path --mcp-path "/mcp/$SECRET" --allow-write
    ```
 

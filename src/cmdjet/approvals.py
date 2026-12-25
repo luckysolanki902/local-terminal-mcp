@@ -15,7 +15,7 @@ Two approvers are provided:
   run the server attached to a terminal.
 - :class:`FileApprovalQueue` coordinates through a directory so approvals work
   even when the server runs backgrounded (e.g. behind a tunnel). A separate
-  ``local-terminal-mcp approve/deny`` CLI writes the decision.
+  ``cmdjet approve/deny`` CLI writes the decision.
 
 A remote caller can only *request*; the decision is always made locally.
 """
@@ -26,6 +26,7 @@ import enum
 import json
 import os
 import sys
+import tempfile
 import time
 import uuid
 from dataclasses import dataclass
@@ -65,7 +66,7 @@ class TTYApprover:
 
     def request(self, program: str, command: str) -> Decision:
         prompt = (
-            f"\n[local-terminal-mcp] approval needed\n"
+            f"\n[cmdjet] approval needed\n"
             f"  command: {command}\n"
             f"  program: {program!r} (not on the allowlist)\n"
             f"  [o]nce / [a]lways / [d]eny (default deny): "
@@ -85,6 +86,20 @@ class PendingApproval:
     program: str
     command: str
     created_at: float
+
+
+def _publish(path: Path, payload: dict) -> None:
+    """Make the JSON visible to concurrent readers only after closing it."""
+    stream = tempfile.NamedTemporaryFile(
+        dir=path.parent, mode="w", encoding="utf-8", delete=False
+    )
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            json.dump(payload, stream)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 class FileApprovalQueue:
@@ -111,16 +126,14 @@ class FileApprovalQueue:
         req_id = uuid.uuid4().hex[:12]
         req_path = self.requests / f"{req_id}.json"
         dec_path = self.decisions / f"{req_id}.json"
-        req_path.write_text(
-            json.dumps(
-                {
-                    "id": req_id,
-                    "program": program,
-                    "command": command,
-                    "created_at": time.time(),
-                }
-            ),
-            encoding="utf-8",
+        _publish(
+            req_path,
+            {
+                "id": req_id,
+                "program": program,
+                "command": command,
+                "created_at": time.time(),
+            },
         )
         try:
             deadline = time.monotonic() + self.timeout_seconds
@@ -160,6 +173,6 @@ class FileApprovalQueue:
         return items
 
     def decide(self, req_id: str, decision: Decision) -> None:
-        (self.decisions / f"{req_id}.json").write_text(
-            json.dumps({"decision": decision.value}), encoding="utf-8"
-        )
+        if len(req_id) != 12 or any(c not in "0123456789abcdef" for c in req_id):
+            raise ValueError("invalid approval id")
+        _publish(self.decisions / f"{req_id}.json", {"decision": decision.value})
