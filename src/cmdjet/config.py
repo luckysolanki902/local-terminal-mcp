@@ -1,7 +1,7 @@
 """Configuration loading from environment variables and CLI overrides.
 
-Every setting has an ``LTMCP_`` environment variable and a corresponding CLI
-flag. The resulting :class:`Policy` plus transport settings fully determine the
+CLI options override CMDJET_ settings. Legacy LTMCP_ keys are fallbacks.
+The resulting :class:`Policy` plus transport settings fully determine the
 server's behaviour and security posture.
 """
 
@@ -13,11 +13,11 @@ from pathlib import Path
 
 from .policy import DEFAULT_ALLOWED_COMMANDS, Policy
 
-ENV_PREFIX = "LTMCP_"
+ENV_PREFIX = "CMDJET_"
 
 
 def _env(name: str, default: str | None = None) -> str | None:
-    return os.environ.get(ENV_PREFIX + name, default)
+    return os.environ.get(ENV_PREFIX + name, os.environ.get("LTMCP_" + name, default))
 
 
 def _env_bool(name: str, default: bool) -> bool:

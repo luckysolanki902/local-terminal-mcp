@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp.patch import PatchSyntaxError, apply_patch, parse_patch
-from local_terminal_mcp.policy import Policy, PolicyError
+from cmdjet.patch import PatchSyntaxError, apply_patch, parse_patch
+from cmdjet.policy import Policy, PolicyError
 
 
 @pytest.fixture()

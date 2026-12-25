@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from local_terminal_mcp.matching import (
+from cmdjet.matching import (
     CommandPattern,
     PatternError,
     matches_any,

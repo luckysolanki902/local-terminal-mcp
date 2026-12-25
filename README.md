@@ -1,18 +1,19 @@
-# Local Terminal MCP 2.0
+# CmdJet 2.0
 
 Run a test suite once. Ask for the failures, follow new output, or compare the result with an earlier run. Your agent can do all three without running the command again.
 
 [Install](INSTALL.md) · [Benchmarks](bench/README.md) · [Eight audits](docs/audits.md) · [Security](SECURITY.md) · [Full tool reference](REFERENCE.md)
 
+> **Renamed from local-terminal-mcp.** Install from this checkout to use `cmdjet`. Existing `local-terminal-mcp` commands and `LTMCP_*` variables still work. New `CMDJET_*` settings take precedence.
+
 ## Try the four-tool server
 
-Use Python 3.11+ on Linux or macOS from this checkout. The distribution is named
-`local-terminal-mcp-ls` to avoid a PyPI name collision. This is a source preview.
+Use Python 3.11+ on Linux or macOS. Install this preview from the repository.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install .
-.venv/bin/local-terminal-mcp --compact --root "$PWD" --doctor
+.venv/bin/cmdjet --compact --root "$PWD" --doctor
 ```
 
 Add this server to your client's MCP configuration. Replace both absolute paths.
@@ -21,15 +22,15 @@ Use a trusted checkout and make sure pytest is on the server's PATH.
 ```json
 {
   "mcpServers": {
-    "terminal": {
-      "command": "/absolute/path/.venv/bin/local-terminal-mcp",
+    "cmdjet": {
+      "command": "/absolute/path/.venv/bin/cmdjet",
       "args": ["--compact", "--root", "/absolute/project", "--allow-commands", "git,pytest"]
     }
   }
 }
 ```
 
-**Programs run with your account's privileges.** A command allowlist cannot contain project code. For an isolated read-only workspace, build with `docker build -t local-terminal-mcp:2 .` and run [isolated.sh](examples/isolated.sh) with a disposable checkout. The image includes Git and ripgrep. Add your project's test environment separately.
+**Programs run with your account's privileges.** A command allowlist cannot contain project code. For an isolated read-only workspace, build with `docker build -t cmdjet:2 .` and run [isolated.sh](examples/isolated.sh) with a disposable checkout. The image includes Git and ripgrep. Add your project's test environment separately.
 
 ## Give the agent a plan
 
@@ -62,7 +63,7 @@ Median warm call time in milliseconds on one Apple Silicon Mac. Each cell covers
 
 | Client | Git | Quiet pytest | Verbose pytest | Verbose tokens | Correct | Tool OK |
 |---|---:|---:|---:|---:|---:|---:|
-| Local Terminal 2 | 20.3 | 299.2 | 303.0 | 8 | 54/54 | 54/54 |
+| CmdJet 2 | 20.3 | 299.2 | 303.0 | 8 | 54/54 | 54/54 |
 | Shell | 16.8 | 294.2 | 303.8 | 954 | 54/54 | 54/54 |
 | RTK | 27.7 | 312.4 | 313.6 | 13 | 54/54 | 54/54 |
 | Desktop Commander | 25.8 | 296.5 | 307.0 | 979 | 54/54 | 54/54 |
@@ -85,4 +86,4 @@ We ran **108 additional calls** against historical Flask and Jinja regressions a
 
 ## Contribute
 
-Install with `python -m pip install -e '.[dev]'`, run `ruff check .` and `pytest -q --cov=local_terminal_mcp --cov-fail-under=90`. See [Contributing](CONTRIBUTING.md) and the [MIT license](LICENSE).
+Install with `python -m pip install -e '.[dev]'`, run `ruff check .` and `pytest -q --cov=cmdjet --cov-fail-under=90`. See [Contributing](CONTRIBUTING.md) and the [MIT license](LICENSE).

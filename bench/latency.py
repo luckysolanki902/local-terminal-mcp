@@ -33,7 +33,7 @@ async def run():
         command=sys.executable,
         args=[
             "-m",
-            "local_terminal_mcp",
+            "cmdjet",
             "--compact",
             "--root",
             str(Path.cwd()),

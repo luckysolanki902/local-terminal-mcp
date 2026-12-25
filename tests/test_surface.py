@@ -9,11 +9,11 @@ import pytest
 import uvicorn
 from starlette.testclient import TestClient
 
-from local_terminal_mcp import server
-from local_terminal_mcp.__main__ import main
-from local_terminal_mcp.approvals import Decision, TTYApprover
-from local_terminal_mcp.config import ServerConfig
-from local_terminal_mcp.policy import Policy
+from cmdjet import server
+from cmdjet.__main__ import main
+from cmdjet.approvals import Decision, TTYApprover
+from cmdjet.config import ServerConfig
+from cmdjet.policy import Policy
 
 PNG = (
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1"
@@ -82,8 +82,9 @@ def test_cli(tmp_path, monkeypatch, capsys):
 
 def test_local_decisions(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("LTMCP_APPROVALS_DIR", raising=False)
+    monkeypatch.delenv("CMDJET_APPROVALS_DIR", raising=False)
     assert main(["approvals"]) == 2
-    monkeypatch.setenv("LTMCP_APPROVALS_DIR", str(tmp_path))
+    monkeypatch.setenv("CMDJET_APPROVALS_DIR", str(tmp_path))
     assert main(["approvals"]) == 0
     key = "a" * 12
     (tmp_path / "requests" / (key + ".json")).write_text('{"command":"example"}')

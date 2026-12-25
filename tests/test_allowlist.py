@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from local_terminal_mcp.allowlist import DynamicAllowlist
+from cmdjet.allowlist import DynamicAllowlist
 
 
 def test_empty_when_no_file(tmp_path: Path) -> None:

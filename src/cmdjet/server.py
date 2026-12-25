@@ -95,7 +95,7 @@ def build_server(config: ServerConfig) -> MCPServer:
                 jobs_mgr.shutdown()
 
     mcp = MCPServer(
-        "local-terminal-mcp",
+        "cmdjet",
         version=__version__,
         lifespan=lifetime,
         instructions="\n\n".join(parts),

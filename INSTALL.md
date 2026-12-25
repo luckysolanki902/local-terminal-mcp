@@ -15,8 +15,8 @@ bundled libvips. Reinstall the extra when upgrading. Large previews enforce
 the requested budget, the server reports an error.
 
 ```bash
-git clone https://github.com/luckysolanki902/local-terminal-mcp.git
-cd local-terminal-mcp
+git clone https://github.com/luckysolanki902/cmdjet.git
+cd cmdjet
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[images]"      # [images] adds pyvips for read_image downscaling
 ```
@@ -29,15 +29,15 @@ No network, no tunnel. stdio transport.
 
 - **Claude Code:**
   ```bash
-  claude mcp add local-terminal -- \
-    "$(pwd)/.venv/bin/local-terminal-mcp" --root /path/to/your/repo
+  claude mcp add cmdjet -- \
+    "$(pwd)/.venv/bin/cmdjet" --root /path/to/your/repo
   ```
 - **Claude Desktop:** add to `claude_desktop_config.json`:
   ```jsonc
   {
     "mcpServers": {
-      "local-terminal": {
-        "command": "/abs/path/local-terminal-mcp/.venv/bin/local-terminal-mcp",
+      "cmdjet": {
+        "command": "/abs/path/cmdjet/.venv/bin/cmdjet",
         "args": ["--root", "/path/to/your/repo"]
       }
     }
@@ -56,7 +56,7 @@ ChatGPT can only reach public HTTPS, so run in HTTP mode behind ngrok/cloudflare
 SECRET="$(openssl rand -hex 16)"
 echo "secret path: /mcp/$SECRET"      # you'll paste this into ChatGPT + the extension
 
-local-terminal-mcp --transport http --host 127.0.0.1 --port 3003 \
+cmdjet --transport http --host 127.0.0.1 --port 3003 \
   --root /path/to/your/repo \
   --auth path --mcp-path "/mcp/$SECRET" \
   --allow-write \
@@ -101,7 +101,7 @@ server can't reach it. The browser extension bridges it. **One-time load:**
 From now on, every image ChatGPT generates auto-uploads to `incoming/` at full
 quality — no clicks. File the keepers with the connector:
 
-> *"Local Terminal: import the latest images from my inbox into references/art."*
+> *"CmdJet: import the latest images from my inbox into references/art."*
 
 The `incoming/` staging folder self-cleans after `--inbox-ttl-days` days. Details:
 [browser-extension/README.md](browser-extension/README.md).
@@ -112,7 +112,7 @@ The `incoming/` staging folder self-cleans after `--inbox-ttl-days` days. Detail
 
 Ask the assistant (ChatGPT via `@local`, or Claude):
 
-> *"Using Local Terminal, run `git log --oneline -5` and list this directory."*
+> *"Using CmdJet, run `git log --oneline -5` and list this directory."*
 
 You should get your real repo's output. For images, drop one in the repo and ask
 it to `read_image` and describe it.

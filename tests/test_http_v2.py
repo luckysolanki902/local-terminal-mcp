@@ -22,7 +22,7 @@ async def test_reconnect(tmp_path):
         [
             sys.executable,
             "-m",
-            "local_terminal_mcp",
+            "cmdjet",
             "--root",
             str(tmp_path),
             "--compact",
@@ -33,7 +33,7 @@ async def test_reconnect(tmp_path):
             "--allow-commands",
             "echo,sleep",
         ],
-        env={**os.environ, "LTMCP_AUTH_TOKEN": token},
+        env={**os.environ, "CMDJET_AUTH_TOKEN": token},
     )
     try:
         async with httpx2.AsyncClient(trust_env=False) as http:

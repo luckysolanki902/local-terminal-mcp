@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "local-terminal-mcp-ls"
+name = "cmdjet"
 version = "2.0.0"
 description = "Run parallel jobs, follow incremental logs and compare test failures from an MCP client."
 readme = "README.md"
@@ -39,14 +39,15 @@ dev = [
 ]
 
 [project.scripts]
-local-terminal-mcp = "local_terminal_mcp.__main__:main"
+cmdjet = "cmdjet.__main__:main"
+local-terminal-mcp = "cmdjet.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/luckysolanki902/local-terminal-mcp"
-Issues = "https://github.com/luckysolanki902/local-terminal-mcp/issues"
+Homepage = "https://github.com/luckysolanki902/cmdjet"
+Issues = "https://github.com/luckysolanki902/cmdjet/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/local_terminal_mcp"]
+packages = ["src/cmdjet", "src/local_terminal_mcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -57,7 +58,7 @@ asyncio_default_fixture_loop_scope = "function"
 line-length = 88
 target-version = "py311"
 # Vendored third-party source, kept byte-for-byte; not ours to reformat.
-extend-exclude = ["src/local_terminal_mcp/apply_diff.py"]
+extend-exclude = ["src/cmdjet/apply_diff.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S"]

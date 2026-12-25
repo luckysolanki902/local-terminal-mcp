@@ -6,19 +6,19 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp.config import ConfigError, ServerConfig, load_config
-from local_terminal_mcp.policy import DEFAULT_ALLOWED_COMMANDS, Policy
+from cmdjet.config import ConfigError, ServerConfig, load_config
+from cmdjet.policy import DEFAULT_ALLOWED_COMMANDS, Policy
 
 
 @pytest.fixture(autouse=True)
 def _clear_env(monkeypatch: pytest.MonkeyPatch) -> None:
     for key in list(__import__("os").environ):
-        if key.startswith("LTMCP_"):
+        if key.startswith(("CMDJET_", "LTMCP_")):
             monkeypatch.delenv(key, raising=False)
 
 
 def test_defaults(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LTMCP_ROOT", str(tmp_path))
+    monkeypatch.setenv("CMDJET_ROOT", str(tmp_path))
     cfg = load_config()
     assert cfg.transport == "stdio"
     assert cfg.policy.allow_write is False
@@ -26,10 +26,10 @@ def test_defaults(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_env_overrides(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LTMCP_ROOT", str(tmp_path))
-    monkeypatch.setenv("LTMCP_ALLOW_COMMANDS", "ls, cat ,git")
-    monkeypatch.setenv("LTMCP_ALLOW_WRITE", "true")
-    monkeypatch.setenv("LTMCP_TIMEOUT", "30")
+    monkeypatch.setenv("CMDJET_ROOT", str(tmp_path))
+    monkeypatch.setenv("CMDJET_ALLOW_COMMANDS", "ls, cat ,git")
+    monkeypatch.setenv("CMDJET_ALLOW_WRITE", "true")
+    monkeypatch.setenv("CMDJET_TIMEOUT", "30")
     cfg = load_config()
     assert cfg.policy.allowed_commands == frozenset({"ls", "cat", "git"})
     assert cfg.policy.allow_write is True
@@ -37,8 +37,8 @@ def test_env_overrides(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_int_parse_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LTMCP_ROOT", str(tmp_path))
-    monkeypatch.setenv("LTMCP_TIMEOUT", "notanumber")
+    monkeypatch.setenv("CMDJET_ROOT", str(tmp_path))
+    monkeypatch.setenv("CMDJET_TIMEOUT", "notanumber")
     with pytest.raises(ConfigError, match="must be an integer"):
         load_config()
 
@@ -107,9 +107,24 @@ def test_unknown_auth_mode_is_refused(tmp_path: Path) -> None:
 
 
 def test_path_auth_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LTMCP_ROOT", str(tmp_path))
-    monkeypatch.setenv("LTMCP_AUTH_MODE", "path")
-    monkeypatch.setenv("LTMCP_MCP_PATH", "/mcp/" + "b" * 32)
+    monkeypatch.setenv("CMDJET_ROOT", str(tmp_path))
+    monkeypatch.setenv("CMDJET_AUTH_MODE", "path")
+    monkeypatch.setenv("CMDJET_MCP_PATH", "/mcp/" + "b" * 32)
     cfg = load_config()
     assert cfg.auth_mode == "path"
     assert cfg.mcp_path == "/mcp/" + "b" * 32
+
+
+def test_cmdjet_migration(monkeypatch, tmp_path):
+    import cmdjet
+    import local_terminal_mcp
+
+    assert local_terminal_mcp.Policy is cmdjet.Policy
+    monkeypatch.delenv("CMDJET_ROOT", raising=False)
+    monkeypatch.setenv("LTMCP_ROOT", str(tmp_path))
+    monkeypatch.setenv("LTMCP_ALLOW_WRITE", "true")
+    monkeypatch.delenv("CMDJET_ALLOW_WRITE", raising=False)
+    assert cmdjet.load_config().policy.root == tmp_path.resolve()
+    assert cmdjet.load_config().policy.allow_write
+    monkeypatch.setenv("CMDJET_ALLOW_WRITE", "false")
+    assert not cmdjet.load_config().policy.allow_write

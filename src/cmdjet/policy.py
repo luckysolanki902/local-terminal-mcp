@@ -1,4 +1,4 @@
-"""Deterministic security policy for the local terminal MCP server.
+"""Deterministic security policy for the CmdJet MCP server.
 
 This module is the security boundary. It contains **no** model, no network
 code and no third-party dependencies so that it can be reasoned about and

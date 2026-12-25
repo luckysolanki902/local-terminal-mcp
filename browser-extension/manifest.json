@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ChatGPT → Local MCP Image Saver",
+  "name": "ChatGPT → CmdJet Image Saver",
   "version": "0.1.0",
-  "description": "Save ChatGPT-generated images straight into your local repo via local-terminal-mcp.",
+  "description": "Save ChatGPT-generated images straight into your local repo via cmdjet.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
     "http://localhost/*",

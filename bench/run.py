@@ -25,7 +25,7 @@ TOOLS = {
         sys.executable,
         [
             "-m",
-            "local_terminal_mcp",
+            "cmdjet",
             "--compact",
             "--root",
             str(LAB),

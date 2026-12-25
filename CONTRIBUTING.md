@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in improving local-terminal-mcp.
+Thanks for your interest in improving cmdjet.
 
 ## Development setup
 

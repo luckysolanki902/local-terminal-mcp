@@ -1,4 +1,6 @@
-# Terminal task benchmark
+# CmdJet terminal benchmarks
+
+The original measurements and harness use the label “Terminal 2” for CmdJet 2.0. The recorded data is unchanged.
 
 [Scored run](results.json) · [Earlier timed-wait implementation](before.json) · [Runner](run.py)
 
@@ -52,7 +54,7 @@ cp "$(command -v rtk)" "$lab/rtk"
 cd "$lab"
 git clone https://github.com/pallets/click.git click
 git clone https://github.com/pallets/itsdangerous.git itsdangerous
-git clone https://github.com/luckysolanki902/local-terminal-mcp.git ltm
+git clone https://github.com/luckysolanki902/cmdjet.git ltm
 for project in click itsdangerous ltm; do
   git -C "$project" checkout --detach "$(node -p "require('$repo/bench/results.json').projects['$project']")"
 done

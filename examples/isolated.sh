@@ -8,4 +8,4 @@ exec docker run --rm -i --init --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --pids-limit 64 --memory 512m --cpus 1 \
   --tmpfs /tmp:rw,nosuid,nodev,size=64m \
   --mount "type=bind,src=$project,dst=/workspace,readonly" \
-  local-terminal-mcp:2
+  cmdjet:2

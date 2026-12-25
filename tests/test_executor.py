@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp import executor
-from local_terminal_mcp.policy import Policy, PolicyError
+from cmdjet import executor
+from cmdjet.policy import Policy, PolicyError
 
 
 @pytest.fixture()
@@ -95,7 +95,7 @@ def test_list_directory(repo: Path) -> None:
 
 
 def test_move_file(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
 
     policy = Policy(root=repo, allow_write=True)
     executor.move_file(policy, "a.txt", "sub/moved.txt")
@@ -104,7 +104,7 @@ def test_move_file(repo) -> None:
 
 
 def test_copy_file(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
 
     policy = Policy(root=repo, allow_write=True)
     executor.copy_file(policy, "a.txt", "copy.txt")
@@ -113,7 +113,7 @@ def test_copy_file(repo) -> None:
 
 
 def test_move_requires_write(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
 
     policy = Policy(root=repo, allow_write=False)
     with pytest.raises(PolicyError, match="write operations are disabled"):
@@ -121,7 +121,7 @@ def test_move_requires_write(repo) -> None:
 
 
 def test_move_cannot_escape_root(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
 
     policy = Policy(root=repo, allow_write=True)
     with pytest.raises(PolicyError):
@@ -129,7 +129,7 @@ def test_move_cannot_escape_root(repo) -> None:
 
 
 def test_move_missing_src(repo) -> None:
-    from local_terminal_mcp import executor
+    from cmdjet import executor
 
     policy = Policy(root=repo, allow_write=True)
     with pytest.raises(PolicyError, match="does not exist"):
@@ -155,10 +155,10 @@ def test_bad_generator(repo, template, reason):
 def test_generator_environment(repo, monkeypatch):
     import subprocess
 
-    monkeypatch.setenv("LTMCP_AUTH_TOKEN", "must-stay-private")
+    monkeypatch.setenv("CMDJET_AUTH_TOKEN", "must-stay-private")
 
     def verify(argv, **kwargs):
-        assert "LTMCP_AUTH_TOKEN" not in kwargs["env"]
+        assert "CMDJET_AUTH_TOKEN" not in kwargs["env"]
         assert kwargs["stdin"] == subprocess.DEVNULL
         assert not kwargs["shell"]
         raise subprocess.TimeoutExpired(argv, 1)

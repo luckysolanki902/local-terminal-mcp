@@ -12,14 +12,14 @@ from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 from pydantic import ValidationError
 
-from local_terminal_mcp.compact import Execute
-from local_terminal_mcp.config import ConfigError, ServerConfig
-from local_terminal_mcp.history import History
-from local_terminal_mcp.jobs import MAX_CAPTURE_BYTES, Job, JobManager
-from local_terminal_mcp.leases import Leases
-from local_terminal_mcp.output import diagnostics, observe, scrub, summarize
-from local_terminal_mcp.policy import Policy, PolicyError
-from local_terminal_mcp.workflows import Plan, Scheduler
+from cmdjet.compact import Execute
+from cmdjet.config import ConfigError, ServerConfig
+from cmdjet.history import History
+from cmdjet.jobs import MAX_CAPTURE_BYTES, Job, JobManager
+from cmdjet.leases import Leases
+from cmdjet.output import diagnostics, observe, scrub, summarize
+from cmdjet.policy import Policy, PolicyError
+from cmdjet.workflows import Plan, Scheduler
 
 
 def fake():
@@ -161,7 +161,7 @@ def test_quota_environment_and_reuse(tmp_path, monkeypatch):
         m.start(p, "echo later", "", 1, None, None)
     m.cancel(j.id)
     assert j.complete.wait(2)
-    monkeypatch.setenv("LTMCP_AUTH_TOKEN", "should-stay-private")
+    monkeypatch.setenv("CMDJET_AUTH_TOKEN", "should-stay-private")
     j = m.start(p, "env", "", 5, None, None)
     assert j.complete.wait(2)
     assert "should-stay-private" not in observe(j)["text"]
@@ -304,7 +304,7 @@ async def test_real_stdio(tmp_path):
         command=sys.executable,
         args=[
             "-m",
-            "local_terminal_mcp",
+            "cmdjet",
             "--root",
             str(tmp_path),
             "--compact",
@@ -395,7 +395,7 @@ def test_benchmark_matrix(filename):
 
 
 def test_revision(tmp_path):
-    from local_terminal_mcp.history import revision
+    from cmdjet.history import revision
 
     git = tmp_path / ".git"
     git.mkdir()
@@ -440,7 +440,7 @@ def test_history_private_by_default(tmp_path):
 
 
 def test_job_recovery(tmp_path, monkeypatch):
-    from local_terminal_mcp import jobs
+    from cmdjet import jobs
 
     p, m, _ = setup(tmp_path, 1)
     (tmp_path / "file").touch()

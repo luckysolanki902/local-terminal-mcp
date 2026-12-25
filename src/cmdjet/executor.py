@@ -1,7 +1,7 @@
 """Policy-gated filesystem and process operations.
 
 These functions are the only place in the codebase that touch the OS. Each one
-takes a :class:`~local_terminal_mcp.policy.Policy` and validates its inputs
+takes a :class:`~cmdjet.policy.Policy` and validates its inputs
 through it before acting. Keeping them free of any MCP/network dependency means
 they can be unit-tested directly.
 """

@@ -12,4 +12,4 @@ RUN apk upgrade --no-cache && apk add --no-cache git ripgrep \
 COPY --from=build /runtime /usr/local
 WORKDIR /workspace
 USER 65532:65532
-ENTRYPOINT ["local-terminal-mcp","--root","/workspace","--compact"]
+ENTRYPOINT ["cmdjet","--root","/workspace","--compact"]

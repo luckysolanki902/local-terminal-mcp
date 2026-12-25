@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from local_terminal_mcp.policy import (
+from cmdjet.policy import (
     DEFAULT_ALLOWED_COMMANDS,
     Policy,
     PolicyError,

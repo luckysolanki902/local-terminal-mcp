@@ -32,7 +32,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
-      - run: pytest -q --cov=local_terminal_mcp --cov-report=term-missing --cov-fail-under=90
+      - run: pytest -q --cov=cmdjet --cov-report=term-missing --cov-fail-under=90
       - name: Repeat process and transport checks
         run: pytest -q tests/test_v2.py tests/test_http_v2.py tests/test_surface.py tests/test_approvals.py
       - name: Check 200 paired Git calls and report latency
@@ -54,18 +54,20 @@ jobs:
           archives = [tarfile.open(glob.glob("dist/*.tar.gz")[0]).getnames(), zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()]
           for files in archives:
               assert not any("/bench/" in "/"+path or "node_modules/" in path for path in files)
-              assert any(path.endswith("local_terminal_mcp/compact.py") for path in files)'
+              assert any(path.endswith("cmdjet/compact.py") for path in files)'
           python -m venv /tmp/wheel
           /tmp/wheel/bin/pip install "$(echo dist/*.whl)[images]"
           /tmp/wheel/bin/pip check
-          /tmp/wheel/bin/local-terminal-mcp --root . --compact --doctor
-          /tmp/wheel/bin/pip freeze | grep -vi '^local-terminal-mcp' > /tmp/runtime.txt
+          /tmp/wheel/bin/local-terminal-mcp --help > /dev/null
+          /tmp/wheel/bin/python -m cmdjet --help > /dev/null
+          /tmp/wheel/bin/cmdjet --root . --compact --doctor
+          /tmp/wheel/bin/pip freeze | grep -vi '^cmdjet' > /tmp/runtime.txt
           pip-audit --disable-pip --no-deps -r /tmp/runtime.txt
       - run: |
-          docker build -t local-terminal-mcp:2 .
-          docker run --rm --network none --read-only --cap-drop ALL --tmpfs /tmp local-terminal-mcp:2 --doctor
+          docker build -t cmdjet:2 .
+          docker run --rm --network none --read-only --cap-drop ALL --tmpfs /tmp cmdjet:2 --doctor
           examples/isolated.sh "$PWD" </dev/null
-          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp --entrypoint python local-terminal-mcp:2 -c '
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp --entrypoint python cmdjet:2 -c '
           import os, pathlib
           assert os.getuid() == 65532
           assert os.statvfs("/workspace").f_flag & os.ST_RDONLY
@@ -78,7 +80,7 @@ jobs:
           '
       - name: Scan the packaged runtime for high and critical advisories
         run: |
-          docker save -o "$RUNNER_TEMP/terminal.tar" local-terminal-mcp:2
+          docker save -o "$RUNNER_TEMP/terminal.tar" cmdjet:2
           docker run --rm -v "$RUNNER_TEMP/terminal.tar:/terminal.tar:ro" \
             aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --input /terminal.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress

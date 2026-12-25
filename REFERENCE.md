@@ -1,6 +1,6 @@
 > Full-mode reference. Read [Security](SECURITY.md) before use. Command allowlists do not isolate child processes. See [2.0](README.md) for compact mode.
 
-# local-terminal-mcp
+# CmdJet
 
 **Give ChatGPT (or any MCP client) a policy-controlled terminal on your own machine.**
 
@@ -88,7 +88,7 @@ turned off and expose only read access.
   drive a local sprite/image script:
 
   ```bash
-  local-terminal-mcp --transport http --port 3003 \
+  cmdjet --transport http --port 3003 \
     --root /path/to/assets-project \
     --auth path --mcp-path "/mcp/$SECRET" \
     --allow-commands "python,node,convert,aseprite" \
@@ -120,7 +120,7 @@ turned off and expose only read access.
         │                                            │
         │   HTTP (Streamable) + bearer token         │
         ▼                                            ▼
-  cloudflared / reverse proxy  ──────────►  local-terminal-mcp
+  cloudflared / reverse proxy  ──────────►  cmdjet
         (only needed for ChatGPT)                    │
                                                      ▼
                                      policy engine  →  git / rg / cat / ...
@@ -137,7 +137,7 @@ turned off and expose only read access.
 ## Security model
 
 The server never trusts the model's judgement. A deterministic policy layer
-(`src/local_terminal_mcp/policy.py`) gates every request:
+(`src/cmdjet/policy.py`) gates every request:
 
 1. **Allowlist, deny by default.** Only commands whose program is on the
    allowlist run. Anything else is rejected. The default allowlist is
@@ -176,8 +176,8 @@ The server never trusts the model's judgement. A deterministic policy layer
 Requires Python 3.11+.
 
 ```bash
-git clone https://github.com/luckysolanki902/local-terminal-mcp.git
-cd local-terminal-mcp
+git clone https://github.com/luckysolanki902/cmdjet.git
+cd cmdjet
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 ```
@@ -187,7 +187,7 @@ pip install -e .
 Run it read-only against a project directory:
 
 ```bash
-local-terminal-mcp --root /path/to/your/repo
+cmdjet --root /path/to/your/repo
 ```
 
 That starts the server on stdio, waiting for an MCP client. See the sections
@@ -203,8 +203,8 @@ Add the server to Claude Desktop's config file:
 ```jsonc
 {
   "mcpServers": {
-    "local-terminal": {
-      "command": "/path/to/local-terminal-mcp/.venv/bin/local-terminal-mcp",
+    "cmdjet": {
+      "command": "/path/to/cmdjet/.venv/bin/cmdjet",
       "args": ["--root", "/path/to/your/repo"]
     }
   }
@@ -216,8 +216,8 @@ Restart Claude Desktop. The tools appear under the connectors / tools menu.
 ## Connect to Claude Code
 
 ```bash
-claude mcp add local-terminal -- \
-  /path/to/local-terminal-mcp/.venv/bin/local-terminal-mcp --root /path/to/your/repo
+claude mcp add cmdjet -- \
+  /path/to/cmdjet/.venv/bin/cmdjet --root /path/to/your/repo
 ```
 
 Then `/mcp` inside Claude Code will list the server.
@@ -251,7 +251,7 @@ accepts any host by default; pin it to your tunnel hostname with
 ```bash
 SECRET="$(openssl rand -hex 16)"
 echo "MCP URL path: /mcp/$SECRET"
-local-terminal-mcp --transport http --host 127.0.0.1 --port 8000 \
+cmdjet --transport http --host 127.0.0.1 --port 8000 \
   --root /path/to/your/repo \
   --auth path --mcp-path "/mcp/$SECRET"
 ```
@@ -287,7 +287,7 @@ Notes for the **free tier**:
 - Optionally lock the Host header to the tunnel domain:
 
   ```bash
-  local-terminal-mcp --transport http --port 8000 --root /path/to/repo \
+  cmdjet --transport http --port 8000 --root /path/to/repo \
     --auth path --mcp-path "/mcp/$SECRET" \
     --allowed-hosts a1b2-34-56.ngrok-free.app
   ```
@@ -325,7 +325,7 @@ than an Access-gated one.)
 Requires a plan that has the custom MCP feature (Plus/Pro/Team/Enterprise/Edu):
 
 - **Plugins** → **Add ▾** → **Create custom MCP server**.
-- **Name**: e.g. `Local Terminal`.
+- **Name**: e.g. `CmdJet`.
 - **Server URL**: your tunnel URL + secret path
   (e.g. `https://a1b2-34-56.ngrok-free.app/mcp/<SECRET>`).
 - **Authentication**: **No authentication** (the secret path is the credential).
@@ -338,33 +338,33 @@ to use the connector by name.
 
 ## Configuration reference
 
-Every option has a CLI flag and an `LTMCP_`-prefixed environment variable. CLI
+Every option has a CLI flag and an `CMDJET_`-prefixed environment variable. CLI
 flags win over environment variables.
 
 | CLI flag | Env var | Default | Meaning |
 |---|---|---|---|
-| `--root` | `LTMCP_ROOT` | cwd | Directory the server is confined to |
-| `--transport` | `LTMCP_TRANSPORT` | `stdio` | `stdio` or `http` |
-| `--host` | `LTMCP_HOST` | `127.0.0.1` | HTTP bind host |
-| `--port` | `LTMCP_PORT` | `8000` | HTTP bind port |
-| `--auth` | `LTMCP_AUTH_MODE` | `bearer` | HTTP auth mode: `bearer` (header) or `path` (secret in URL) |
-| `--auth-token` | `LTMCP_AUTH_TOKEN` | — | Bearer token (required for `bearer` mode) |
-| `--mcp-path` | `LTMCP_MCP_PATH` | `/mcp` | Path the MCP endpoint is served at; for `path` auth, end it with a long random segment |
-| `--allowed-hosts` | `LTMCP_ALLOWED_HOSTS` | any | Comma-separated `Host` header allowlist (e.g. your tunnel hostname) |
-| `--allow-commands` | `LTMCP_ALLOW_COMMANDS` | read-only set | Comma-separated allowlist patterns (e.g. `git *,rg *`) |
-| `--allow-all-commands` | `LTMCP_ALLOW_ALL_COMMANDS` | `false` | **Run any program over stdio only** (bypass the allowlist). No-shell, one-program-per-call and path containment still apply. Trust the machine and the credential before enabling. |
-| `--no-contain-path-args` | `LTMCP_CONTAIN_PATH_ARGS=false` | on | Stop confining command path-args to the root |
-| `--approval` | `LTMCP_APPROVAL_MODE` | `none` | Ask before running non-allowlisted commands: `none`/`tty`/`file` |
-| `--approvals-dir` | `LTMCP_APPROVALS_DIR` | — | Directory to coordinate approvals in `file` mode |
-| `--approval-timeout` | `LTMCP_APPROVAL_TIMEOUT` | `60` | Seconds to wait for a decision |
-| `--allowlist-file` | `LTMCP_ALLOWLIST_FILE` | — | JSON file that "always allow" appends to |
-| `--image-gen-cmd` | `LTMCP_IMAGE_GEN_CMD` | — | Local image generator template (`{prompt}`/`{output}`); enables `generate_image` |
-| `--image-timeout` | `LTMCP_IMAGE_TIMEOUT` | `300` | Image generation timeout (seconds) |
-| `--inbox` | `LTMCP_INBOX` | — | Staging folder (ideally a repo subdir like `incoming`) to import files FROM; enables the import tools |
-| `--inbox-ttl-days` | `LTMCP_INBOX_TTL_DAYS` | `0` | Auto-delete inbox files older than N days (`0` = never); use only with a dedicated staging folder |
-| `--allow-write` | `LTMCP_ALLOW_WRITE` | `false` | Enable `apply_patch`, `write_file`, `write_file_base64`, `move_file`, `copy_file` |
-| `--max-output-bytes` | `LTMCP_MAX_OUTPUT_BYTES` | `100000` | Output truncation limit |
-| `--timeout` | `LTMCP_TIMEOUT` | `120` | Per-command timeout (seconds) |
+| `--root` | `CMDJET_ROOT` | cwd | Directory the server is confined to |
+| `--transport` | `CMDJET_TRANSPORT` | `stdio` | `stdio` or `http` |
+| `--host` | `CMDJET_HOST` | `127.0.0.1` | HTTP bind host |
+| `--port` | `CMDJET_PORT` | `8000` | HTTP bind port |
+| `--auth` | `CMDJET_AUTH_MODE` | `bearer` | HTTP auth mode: `bearer` (header) or `path` (secret in URL) |
+| `--auth-token` | `CMDJET_AUTH_TOKEN` | — | Bearer token (required for `bearer` mode) |
+| `--mcp-path` | `CMDJET_MCP_PATH` | `/mcp` | Path the MCP endpoint is served at; for `path` auth, end it with a long random segment |
+| `--allowed-hosts` | `CMDJET_ALLOWED_HOSTS` | any | Comma-separated `Host` header allowlist (e.g. your tunnel hostname) |
+| `--allow-commands` | `CMDJET_ALLOW_COMMANDS` | read-only set | Comma-separated allowlist patterns (e.g. `git *,rg *`) |
+| `--allow-all-commands` | `CMDJET_ALLOW_ALL_COMMANDS` | `false` | **Run any program over stdio only** (bypass the allowlist). No-shell, one-program-per-call and path containment still apply. Trust the machine and the credential before enabling. |
+| `--no-contain-path-args` | `CMDJET_CONTAIN_PATH_ARGS=false` | on | Stop confining command path-args to the root |
+| `--approval` | `CMDJET_APPROVAL_MODE` | `none` | Ask before running non-allowlisted commands: `none`/`tty`/`file` |
+| `--approvals-dir` | `CMDJET_APPROVALS_DIR` | — | Directory to coordinate approvals in `file` mode |
+| `--approval-timeout` | `CMDJET_APPROVAL_TIMEOUT` | `60` | Seconds to wait for a decision |
+| `--allowlist-file` | `CMDJET_ALLOWLIST_FILE` | — | JSON file that "always allow" appends to |
+| `--image-gen-cmd` | `CMDJET_IMAGE_GEN_CMD` | — | Local image generator template (`{prompt}`/`{output}`); enables `generate_image` |
+| `--image-timeout` | `CMDJET_IMAGE_TIMEOUT` | `300` | Image generation timeout (seconds) |
+| `--inbox` | `CMDJET_INBOX` | — | Staging folder (ideally a repo subdir like `incoming`) to import files FROM; enables the import tools |
+| `--inbox-ttl-days` | `CMDJET_INBOX_TTL_DAYS` | `0` | Auto-delete inbox files older than N days (`0` = never); use only with a dedicated staging folder |
+| `--allow-write` | `CMDJET_ALLOW_WRITE` | `false` | Enable `apply_patch`, `write_file`, `write_file_base64`, `move_file`, `copy_file` |
+| `--max-output-bytes` | `CMDJET_MAX_OUTPUT_BYTES` | `100000` | Output truncation limit |
+| `--timeout` | `CMDJET_TIMEOUT` | `120` | Per-command timeout (seconds) |
 
 ## Tools exposed
 
@@ -518,7 +518,7 @@ uploads). Setup: [browser-extension/README.md](browser-extension/README.md).
 inbox tools. Run with a staging inbox and a TTL so it self-cleans:
 
 ```bash
-local-terminal-mcp --transport http --port 3003 --root /path/to/repo \
+cmdjet --transport http --port 3003 --root /path/to/repo \
   --auth path --mcp-path "/mcp/$SECRET" --allow-write \
   --inbox /path/to/repo/incoming --inbox-ttl-days 7
 ```
@@ -526,7 +526,7 @@ local-terminal-mcp --transport http --port 3003 --root /path/to/repo \
 Then, after downloading images into that folder (or configuring the extension to
 upload there):
 
-> *"Local Terminal: import the 3 most recent images from my inbox into assets/."*
+> *"CmdJet: import the 3 most recent images from my inbox into assets/."*
 
 `list_inbox` lists the staging folder, `import_recent_images` / `import_file`
 copy or move them into a permanent folder, and files left in the inbox longer
@@ -598,8 +598,8 @@ remote caller (ChatGPT) can only *request* a command.
 **`tty` mode** (server running in a terminal): you're prompted right there.
 
 ```bash
-local-terminal-mcp --root /path/to/repo \
-  --approval tty --allowlist-file ~/.ltmcp-allow.json
+cmdjet --root /path/to/repo \
+  --approval tty --allowlist-file ~/.cmdjet-allow.json
 ```
 
 **`file` mode** (server backgrounded, e.g. behind a tunnel): the request is
@@ -607,15 +607,15 @@ queued and you decide with the `approve`/`deny` CLI.
 
 ```bash
 # server
-local-terminal-mcp --transport http --port 3003 --root /path/to/repo \
+cmdjet --transport http --port 3003 --root /path/to/repo \
   --auth path --mcp-path "/mcp/$SECRET" \
-  --approval file --approvals-dir ~/.ltmcp/approvals \
-  --allowlist-file ~/.ltmcp/allow.json
+  --approval file --approvals-dir ~/.cmdjet/approvals \
+  --allowlist-file ~/.cmdjet/allow.json
 
 # in another terminal, when ChatGPT tries something new:
-local-terminal-mcp approvals --approvals-dir ~/.ltmcp/approvals   # list pending
-local-terminal-mcp approve <id> --always --approvals-dir ~/.ltmcp/approvals
-local-terminal-mcp deny <id> --approvals-dir ~/.ltmcp/approvals
+cmdjet approvals --approvals-dir ~/.cmdjet/approvals   # list pending
+cmdjet approve <id> --always --approvals-dir ~/.cmdjet/approvals
+cmdjet deny <id> --approvals-dir ~/.cmdjet/approvals
 ```
 
 > ⚠️ Approving a program like `python3` grants it broad power (it's an
