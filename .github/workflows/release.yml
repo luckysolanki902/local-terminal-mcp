@@ -58,6 +58,7 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           npm pack ./dist/package --pack-destination dist/assets --loglevel error
+          source .venv/bin/activate
           npm install --prefix "$RUNNER_TEMP/test" --ignore-scripts --no-audit --no-fund ./dist/assets/*.tgz
           "$RUNNER_TEMP/test/node_modules/.bin/cmdjet-native" --compact --doctor
           python release/measure.py "$RUNNER_TEMP/test/node_modules/.bin/cmdjet-native" dist/installed.json 1
