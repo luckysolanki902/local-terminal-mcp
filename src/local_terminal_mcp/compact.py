@@ -30,12 +30,12 @@ class Execute(Request):
 
 class Observe(Request):
     id: str
-    after: int = 0
-    budget: int = 4096
+    after: int = Field(default=0, ge=0)
+    budget: int = Field(default=4096, ge=32, le=100000)
     token_budget: int = Field(default=100000, ge=32, le=100000)
     view: Literal["raw", "summary", "errors", "search", "status"] = "raw"
-    match: str = ""
-    wait: float = 0
+    match: str = Field(default="", max_length=256)
+    wait: float = Field(default=0, ge=0, le=60)
 
 
 class Manage(Request):
@@ -60,7 +60,11 @@ class Manage(Request):
 
 def attach(mcp, config, store, approver):
     policy = config.policy
-    history = History(policy.root, config.history) if config.history else None
+    history = (
+        History(policy.root, config.history, excerpts=config.history_excerpts)
+        if config.history
+        else None
+    )
     manager = JobManager(config.max_jobs, history)
     leases = Leases()
     scheduler = Scheduler(manager, policy, config.max_jobs)

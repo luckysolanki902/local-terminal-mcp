@@ -336,6 +336,8 @@ def generate_image(
         completed = subprocess.run(  # noqa: S603 - argv from operator template
             argv,
             cwd=policy.root,
+            env=child_env(),
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=timeout_seconds,

@@ -38,17 +38,27 @@ def revision(root):
 
 
 class History:
-    def __init__(self, root, directory):
+    def __init__(self, root, directory, *, excerpts=False):
+        self.excerpts = excerpts
         self.root = root
         self.lock = threading.Lock()
         directory = Path(directory).expanduser().resolve()
         if directory.is_relative_to(root):
             raise PolicyError("history must be outside project")
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        self.path = directory / (digest(str(root)) + ".sqlite")
+        if os.name == "posix" and directory.stat().st_mode & 0o077:
+            raise PolicyError("use a private history directory (mode 0700)")
+        scope = str(root) + ("-excerpts" if excerpts else "-fingerprints")
+        self.path = directory / (digest(scope) + ".sqlite")
         if self.path.is_symlink():
             raise PolicyError("invalid history path")
-        os.close(os.open(self.path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600))
+        flags = os.O_CREAT | os.O_APPEND | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(self.path, flags, 0o600)
+        try:
+            if os.name == "posix" and os.fstat(fd).st_mode & 0o077:
+                raise PolicyError("history database must be private")
+        finally:
+            os.close(fd)
         with closing(sqlite3.connect(self.path)) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, "
@@ -65,11 +75,11 @@ class History:
             ended=job.ended_at,
             revision=job.revision,
             signature=digest(job.cwd + "\0" + job.command),
-            failures=[x[:240] for x in findings[:100]],
+            failures=[x[:240] if self.excerpts else digest(x) for x in findings[:100]],
             incomplete=job.incomplete
             or shown < total
             or len(findings) > 100
-            or any(len(x) > 240 for x in findings),
+            or (self.excerpts and any(len(x) > 240 for x in findings)),
         )
         with self.lock, closing(sqlite3.connect(self.path)) as db, db:
             db.execute(

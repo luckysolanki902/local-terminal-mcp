@@ -656,7 +656,17 @@ def run(config: ServerConfig) -> None:
             return JSONResponse(
                 {"error": "missing 'path'"}, status_code=400, headers=cors
             )
-        body = await request.body()
+        if not policy.allow_write:
+            return JSONResponse(
+                {"error": "writes disabled"}, status_code=403, headers=cors
+            )
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > upload_max:
+                return JSONResponse(
+                    {"error": "upload too large"}, status_code=413, headers=cors
+                )
+            body.extend(chunk)
         try:
             target = executor.write_bytes(policy, path, body, upload_max)
         except PolicyError as exc:

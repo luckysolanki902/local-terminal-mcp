@@ -1,22 +1,23 @@
 # 2.0 engineering reviews
 
-These eight maintainer reviews cover the preview. A means the scoped checks
-passed with small residual risks, B means useful evidence with material gaps,
-and C means further controls are needed for broader use. These are engineering
-judgments, not independent certifications. Reproduce with the commands in
-[CI](../.github/workflows/ci.yml) and the [benchmark guide](../bench/README.md).
+These are maintainer assessments of the preview. A+ requires a repeatable
+check of the stated release goal with no significant open gaps in that scope.
+A indicates strong evidence with a bounded limitation. B indicates a material
+gap. A passing CI run alone cannot certify real-world security or reliability.
 
-| Review | Grade | Evidence and remaining work |
+| Review | Grade | Verified controls and remaining evidence |
 |---|---|---|
-| 1. Access and isolation | B− | After Linux CI exposed a file-approval race, atomic publication passed 960 decisions across 40 concurrent batches. Policy and preflight tests cover denied commands and paths. Real HTTP tests verify missing credentials, compact route removal and reconnect. Docker starts as non-root with a read-only mount and no network. Host programs still carry OS privileges. Require separate instances for different trust domains. |
-| 2. Job lifecycle | B+ | Exercised cancellation, timeouts, output floods, PTYs, job limits, dependency skips and readiness. No soak test of detached descendants. Readiness is a one-time signal. |
-| 3. Answer correctness | B | All 54 scored responses matched, with additional diagnostic, Unicode and history tests. Regex summaries need more real failing suites and mixed-language cases. |
-| 4. Latency | B+ | Two 324-call runs retained. Median verbose latency came within 1 ms of the shell on the second run. Cold start was 582 ms. One machine and 18 observations per task give limited tail evidence. |
-| 5. Context efficiency | A− | Eight median verbose reply tokens, 207 initial tool-list tokens and explicit gap reporting. Deferred schema lookups and extra diagnostic reads can erase savings. |
-| 6. Privacy and retention | B− | Child environment checks, optional external SQLite storage, record limits and masking tests. Diagnostic snippets can contain secrets. Retention is count-based and local history is unencrypted. |
-| 7. Compatibility | B | Local stdio and HTTP, PTY echo, legacy tests and Docker startup passed. CI covers Linux 3.11–3.14 and macOS 3.13. No Windows process-group support or interactive application matrix. |
-| 8. Distribution and dependencies | B− | Clean resolved Python runtime pip-audit, lint, image build and 244 local tests at 70.86% line coverage. npm audit reported five high and one moderate finding in benchmark-only dependencies. Keep that lab disposable and outside CI. Runtime dependency ranges and the image tag remain mutable. |
+| 1. Access and isolation | A− | Authentication, compact route removal, write denials, streamed upload limits, file containment, and environment filtering including generator processes are tested. CI checks Docker UID, mount flags, network interfaces, capabilities and privilege escalation settings. Host mode still executes trusted programs with OS privileges. A hostile multi-tenant deployment is outside this design. |
+| 2. Job lifecycle | A | Tests cover cancellation, slot recovery after spawn or storage errors, shutdown, orphaned pipes, PTY input, output floods and eight concurrent readers. Atomic publication passed 960 approval decisions across 40 concurrent batches. A long-running soak under resource pressure is outstanding. |
+| 3. Answer correctness | A | Terminal preserved all 54 expected success answers and 18/18 pairs of diagnostic markers. Three upstream fixed controls passed. CI exercises both filtered views with 25,000 lines before each failure. More than three independent failures and multiple simultaneous root causes would strengthen this result. |
+| 4. Latency | B+ | Two passing-suite runs and a failure run retain all samples. Median verbose latency was within 1 ms of shell in the scored passing run. The failure run shared a loaded machine. More isolated hosts and larger samples are needed for tail-latency claims. |
+| 5. Context efficiency | A | Median verbose reply used eight tokens. All three failure summaries reduced median reply tokens against shell and preserved the two diagnostics. RTK was smaller on Flask. No end-to-end agent billing or follow-up call measurements. |
+| 6. Privacy and retention | A− | Default history stores fingerprints. Tests inspect stored bytes, expiry by count, per-mode separation, symlink refusal and private permissions. Masked excerpts require a second opt-in. Unencrypted metadata, guessable hashes and partial secret patterns remain sensitive. |
+| 7. Compatibility | A | CI runs the full suite on Linux Python 3.11–3.14 and macOS 3.13. It repeats real stdio, bearer HTTP reconnect, file tools, PTYs and approvals. Coverage must reach 90% in every matrix job with no modules omitted. Wider macOS and interactive application coverage remains useful. |
+| 8. Distribution and dependencies | B+ | CI installs the wheel, checks both archives exclude benchmark dependencies, audits the resolved Python runtime including Pillow, and exercises a digest-pinned Docker base. npm audit still reports five high and one moderate advisory in the optional competitor lab. No automatic fix was offered. Keep the lab disposable. Image OS packages need a separate inventory scan. |
 
-Release decisions should also check the latest PR jobs. The optional Pillow
-extra, container OS package inventory and a public network deployment need
-separate review. The full server includes legacy routes with lower coverage.
+Reproduce with [CI](../.github/workflows/ci.yml), [passing benchmarks](../bench/README.md)
+and [failure controls](../bench/README.md#historical-failures). The historical
+failure cases are real prior revisions with upstream regression tests. CI checks
+the stored matrices and diagnostic fixtures without installing the competitor
+packages. Treat all grades as scoped judgments, not third-party certification.

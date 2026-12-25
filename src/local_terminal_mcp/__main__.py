@@ -149,6 +149,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--pty", action="store_true", help="Trusted local POSIX interactive programs"
     )
+    parser.add_argument(
+        "--history-excerpts",
+        action="store_true",
+        help="Retain masked diagnostic lines instead of fingerprints",
+    )
     parser.add_argument("--history", help="Private history directory outside project")
     parser.add_argument("--max-jobs", type=int, default=8)
     parser.add_argument(
@@ -218,6 +223,7 @@ def _apply_overrides(args: argparse.Namespace):
     config.max_jobs = args.max_jobs
     config.compact = args.compact
     config.history = args.history
+    config.history_excerpts = args.history_excerpts
     return config
 
 

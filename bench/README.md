@@ -68,3 +68,43 @@ ROUNDS=6 runner/bin/python "$repo/bench/run.py"
 Results are written in the lab. Compare raw rows and report any misses.
 CI checks both stored matrices for missing and duplicate trials. It does
 not download competitor tools or gate on shared runner timing.
+
+## Historical failures
+
+[108 per-call measurements](regressions.json) · [Scoring harness](regressions.py) · [Setup and fixed controls](prepare-regressions.sh)
+
+These are upstream regressions on larger suites and a native build. We took
+each parent revision and used the regression tests from the fix. The native
+case uses the unmodified parent. Applying the upstream source changes produced
+133 passing Flask tests, 54 passing Jinja tests and a successful static library
+build. The negative cases produced one failure per suite and a compiler error.
+
+- [Flask IPv6 parsing](https://github.com/pallets/flask/commit/7203feabf723edae0286ae5dc64fec8ac4c91735) requires the test name and the invalid integer diagnostic.
+- [Jinja variable tracking](https://github.com/pallets/jinja/commit/66587ce989e5a478e0bb165371fa2b9d42b7040f) requires the regression test name and the undefined variable message.
+- [Hiredis with Apple Clang](https://github.com/redis/hiredis/commit/013a4835170059a3370109f8a898be6519e2624e) requires ffc.h line 3257 and static-in-inline. Each call forces a rebuild.
+
+Each cell shows median milliseconds / reply tokens for six rotations. The
+machine was under variable load during these runs, including other tests.
+Do not generalize the timing order. All 108 responses contained both
+required strings. This checks diagnostic preservation. It cannot establish
+that an agent would infer a fix. An expected nonzero exit is recorded
+separately from an empty response or transport exception. Adapter status
+has different semantics across clients.
+
+| Client | Flask | Jinja | Hiredis | Answered | Both markers |
+|---|---:|---:|---:|---:|---:|
+| Terminal 2 | 1308.7 / 154 | 941 / 101 | 1758.3 / 97 | 18/18 | 18/18 |
+| Shell | 1917.8 / 1553 | 630.2 / 473 | 1940.7 / 499 | 18/18 | 18/18 |
+| RTK | 1363.9 / 113.5 | 859.6 / 108 | 2309.7 / 499 | 18/18 | 18/18 |
+| Desktop Commander | 1334 / 1578.5 | 869.4 / 496 | 2558.8 / 524 | 18/18 | 18/18 |
+| Forge | 1109.4 / 1933 | 946.5 / 649 | 3137.5 / 562.5 | 18/18 | 18/18 |
+| Context Mode | 2013.8 / 1562 | 981.6 / 482 | 2379.4 / 508 | 18/18 | 18/18 |
+
+From the lab above on macOS arm64 with Apple Clang installed, run the
+following after the passing benchmarks. Use a fresh lab for a second setup.
+
+```sh
+sh "$repo/bench/prepare-regressions.sh"
+ROUNDS=6 runner/bin/python "$repo/bench/regressions.py"
+runner/bin/python "$repo/bench/regressions.py" regressions.json
+```

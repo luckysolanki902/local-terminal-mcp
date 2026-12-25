@@ -78,6 +78,7 @@ class ServerConfig:
     # one holding files you keep.
     inbox_dir: str | None = None
     inbox_ttl_days: int = 0
+    history_excerpts: bool = False
     compact: bool = False
     history: str | None = None
     max_jobs: int = 8
@@ -95,6 +96,8 @@ class ServerConfig:
         (``bearer`` mode) or an unguessable secret path segment (``path``
         mode), because HTTP means it is reachable over the network.
         """
+        if self.history_excerpts and not self.history:
+            raise ConfigError("history excerpts require --history")
         if not 1 <= self.max_jobs <= 32:
             raise ConfigError("max jobs must be 1 through 32")
         if self.pty and (self.transport != "stdio" or os.name != "posix"):

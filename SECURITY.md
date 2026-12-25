@@ -19,8 +19,12 @@ untrusted agents. Never send credentials through PTY input.
 
 Compact output masks some common secret patterns. Chunk boundaries, alternative
 formats and legacy tools can reveal sensitive data. Child environment filtering
-keeps HOME and PATH. Opt-in history stores potentially sensitive diagnostic
-excerpts and hashes in SQLite. Use a private directory outside all projects.
+keeps HOME and PATH. Opt-in history stores command and diagnostic fingerprints in SQLite.
+Fingerprints can reveal repeated or predictable values. The optional
+`--history-excerpts` flag stores up to 100 masked diagnostic lines per run in
+a separate database. Use a dedicated external directory with permissions 0700.
+Each mode retains the latest 100 records. Older preview databases are ignored
+and must be cleared separately. SQLite storage is unencrypted.
 Stop the server and remove its dedicated history directory to clear records.
 
 - **Allowlist, deny by default** — only listed programs run; unknown is denied.

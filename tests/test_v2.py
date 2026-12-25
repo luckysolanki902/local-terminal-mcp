@@ -256,7 +256,7 @@ def test_leases():
 def test_history_comparison(tmp_path):
     root = tmp_path / "repo"
     root.mkdir()
-    history = History(root, tmp_path / "state")
+    history = History(root, tmp_path / "state", excerpts=True)
     for i, t in enumerate(
         ["FAILED a\nFAILED b", "FAILED b\nFAILED c", "no classification"]
     ):
@@ -266,7 +266,7 @@ def test_history_comparison(tmp_path):
         j.ended_at = i + 1
         j.append(t.encode())
         history.save(j)
-    assert History(root, tmp_path / "state").compare("1", "0") == dict(
+    assert History(root, tmp_path / "state", excerpts=True).compare("1", "0") == dict(
         new=["FAILED c"], existing=["FAILED b"], resolved=["FAILED a"]
     )
     with pytest.raises(PolicyError):
@@ -406,3 +406,182 @@ def test_revision(tmp_path):
     assert revision(tmp_path) == "a" * 40
     (git / "HEAD").write_text("b" * 40 + "\n")
     assert revision(tmp_path) == "b" * 40
+
+
+def test_history_private_by_default(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    private = tmp_path / "private"
+    hist = History(root, private)
+    for i in range(103):
+        j = fake()
+        j.id = str(i)
+        j.status = "failed"
+        j.ended_at = i + 1
+        j.append(b"ERROR confidential-client-name")
+        hist.save(j)
+    assert b"confidential-client-name" not in hist.path.read_bytes()
+    assert len(hist.recent()[0]["failures"][0]) == 64
+    assert len(hist.compare("102", "101")["existing"]) == 1
+    with pytest.raises(PolicyError):
+        hist.compare("102", "0")
+    assert History(root, private, excerpts=True).recent() == []
+    hist.path.chmod(0o644)
+    with pytest.raises(PolicyError):
+        History(root, private)
+    hist.path.unlink()
+    hist.path.symlink_to(root / "dont-create")
+    with pytest.raises(PolicyError):
+        History(root, private)
+    assert not (root / "dont-create").exists()
+    private.chmod(0o755)
+    with pytest.raises(PolicyError):
+        History(root, private)
+
+
+def test_job_recovery(tmp_path, monkeypatch):
+    from local_terminal_mcp import jobs
+
+    p, m, _ = setup(tmp_path, 1)
+    (tmp_path / "file").touch()
+    for cmd, cwd in [("/bin/echo", ""), ("echo", "file"), ("missing-test-bin", "")]:
+        with pytest.raises(PolicyError):
+            m.start(p, cmd, cwd, 1, None, None, interactive=True)
+    monkeypatch.setattr(jobs, "MAX_JOBS", 2)
+    for _ in range(4):
+        j = m.start(p, "echo OK", "", 1, None, None)
+        assert j.complete.wait(3)
+    assert len(m.list()) == 2
+    for key in (j.id, "invalid"):
+        with pytest.raises(PolicyError):
+            m.send(key, "x")
+    j = m.start(p, "sleep 10", "", 20, None, None)
+    m.shutdown()
+    assert j.complete.wait(3) and j.status == "cancelled"
+
+
+def test_history_failure_releases_slot(tmp_path, monkeypatch):
+    p, m, _ = setup(tmp_path, 1)
+    m.history = History(tmp_path, tmp_path.parent / (tmp_path.name + "-db"))
+
+    def fail(job):
+        raise OSError("storage unavailable")
+
+    monkeypatch.setattr(m.history, "save", fail)
+    for _ in range(2):
+        j = m.start(p, "echo OK", "", 1, None, None)
+        assert j.complete.wait(3) and j.history_error and j.status == "succeeded"
+
+
+def test_pipe_held_by_descendant(tmp_path):
+    p, m, _ = setup(tmp_path)
+    (tmp_path / "child.py").write_text(
+        "import subprocess\nsubprocess.Popen(['sleep','8'])"
+    )
+    j = m.start(p, "python3 child.py", "", 5, None, None)
+    assert j.complete.wait(4) and j.incomplete
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"history_excerpts": True},
+        {"transport": "http", "policy": None},
+        {"mcp_path": "relative"},
+        {"approval_mode": "file"},
+        {"approval_mode": "bad"},
+    ],
+)
+def test_bad_settings(tmp_path, params):
+    kwargs = dict(params)
+    unrestricted = "policy" in kwargs
+    kwargs["policy"] = Policy(tmp_path, allow_all_commands=unrestricted)
+    with pytest.raises(ConfigError):
+        ServerConfig(**kwargs).validate()
+
+
+def test_regression_trials():
+    from itertools import product
+    from pathlib import Path
+
+    data = json.loads(
+        (Path(__file__).parents[1] / "bench/regressions.json").read_text()
+    )
+    rows = data["rows"]
+    expected = set(
+        product(
+            [
+                "Terminal 2",
+                "Shell",
+                "Forge",
+                "Desktop Commander",
+                "Context Mode",
+                "RTK",
+            ],
+            ["flask", "jinja", "hiredis"],
+            range(1, 7),
+        )
+    )
+    assert len(rows) == 108
+    assert {(r["client"], r["project"], r["round"]) for r in rows} == expected
+    for r in rows:
+        assert r["correct"] == (r["location"] and r["cause"])
+        assert r["ms"] > 0 and r["tokens"] >= 0
+        assert not r["correct"] or r["answered"]
+
+
+@pytest.mark.parametrize(
+    ("log", "location", "cause"),
+    [
+        (
+            "E   ValueError: invalid literal for int() with base 10\n"
+            "FAILED tests/test_basic.py::test_run_from_config\n1 failed, 132 passed",
+            "test_run_from_config",
+            "invalid literal for int",
+        ),
+        (
+            "E   jinja2.exceptions.UndefinedError: 'a' is undefined\n"
+            "FAILED tests/test_regression.py::"
+            "test_load_parameter_when_set_in_all_if_branches",
+            "test_load_parameter_when_set_in_all_if_branches",
+            "'a' is undefined",
+        ),
+        (
+            "./ffc.h:3257:23: error: static function used in inline function "
+            "[-Werror,-Wstatic-in-inline]\nmake: *** [read.o] Error 1",
+            "ffc.h:3257",
+            "static-in-inline",
+        ),
+    ],
+)
+def test_failure_evidence_survives_long_logs(log, location, cause):
+    job = fake()
+    job.append(b"successful step\n" * 25000)
+    job.append(log.encode())
+    job.status = "failed"
+    job.returncode = 1
+    for view in ("summary", "errors"):
+        result = observe(job, view=view, budget=512)
+        assert location in result["text"] and cause in result["text"]
+        assert result["exit"] == 1 and result["status"] == "failed"
+        assert len(result["text"].encode()) <= 512
+
+
+def test_concurrent_cursor_consumers():
+    job = fake()
+    text = "start 現在 🚀\n" * 800
+    job.append(text.encode())
+
+    def read(budget):
+        offset = 0
+        chunks = []
+        while True:
+            response = observe(job, after=offset, budget=budget)
+            assert not response["lost"] and response["next"] > offset
+            chunks.append(response["text"])
+            offset = response["next"]
+            if not response["more"]:
+                return "".join(chunks)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        assert list(pool.map(read, [32, 33, 45, 63, 65, 121, 512, 4096])) == [text] * 8

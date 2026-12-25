@@ -53,7 +53,7 @@ Send this to `terminal_execute`. The first two checks can overlap. The last runs
 - **Read incrementally.** Pass back `next` as `after`. Use raw mode for detail and check `lost`, `more`, `incomplete` and `truncated`. Filtered views advance over scanned data. Revisit `raw_after` for context. The rolling log holds about 2 MB per job. Summary and error detection are heuristic. Both budget fields cap text bytes, excluding metadata. The token budget uses a conservative byte bound.
 - **Coordinate work.** Plans support 16 steps, up to eight parallel workers, named exclusive resources and literal readiness strings. Ready services occupy job slots until they exit or the plan cleans up. Leave spare capacity. Readiness records a moment, not continued health. Use `stop_plan` to cancel. Plans require static authorization. [Webpilot example](examples/webpilot.json) requires npm, node and [docs-check.json](examples/docs-check.json) in the project root.
 - **Follow changes.** Observe with `match` and `wait` for a log message. Manage with `watch` using a relative path as id and the previous stamp as value. Use `reserve`, `leases` and `release` for advisory coordination on one server. Return the reservation token as value. For separate edits use [a Git worktree](examples/agent-worktree.sh).
-- **Keep context.** Set `--history /private/external/directory` for up to 100 completed jobs per project. Manage with `history`, then `compare` using the current ID and baseline ID as value. Comparisons require matching commands and directories. Git revisions are best effort. Job streams survive HTTP reconnects within a running server only.
+- **Keep context.** Set `--history /private/external/directory` for up to 100 completed jobs per project and mode. Use a private directory (0700). Comparisons show diagnostic fingerprints by default. Add `--history-excerpts` only if retaining potentially sensitive lines is acceptable. Manage with `history`, then `compare` using the current ID and baseline ID as value. Comparisons require matching commands and directories. Git revisions are best effort. Job streams survive HTTP reconnects within a running server only.
 - **Interact locally.** Enable `--pty` over stdio and execute with `interactive:true`. Use `send` with a job ID and input as value. Use `list` and `cancel` to manage jobs. Omit `--compact` for the original file, editing and image tools. HTTP rejects unrestricted command mode.
 
 ## What the benchmark found
@@ -71,6 +71,18 @@ Median warm call time in milliseconds on one Apple Silicon Mac. Each cell covers
 
 The short summary preserves the requested count and drops per-test detail. The shell led two tasks. Context Mode narrowly led verbose tests. Small timing differences can reflect noise. All tools returned the expected revisions and passing counts. These checks do not measure diagnosis of broken builds, long-term uptime or total agent cost. [Inspect all 324 trials and reproduce them](bench/README.md).
 
+### What happens when a build breaks?
+
+We ran **108 additional calls** against historical Flask and Jinja regressions and a failing hiredis C build. All six clients preserved both the location and the cause on all 18 calls each. The same workloads passed with the upstream fixes applied.
+
+| Failure | Terminal 2 median reply tokens | Shell | RTK |
+|---|---:|---:|---:|
+| Flask IPv6 parsing | 154 | 1,553 | 113.5 |
+| Jinja variable tracking | 101 | 473 | 108 |
+| Hiredis compiler error | 97 | 499 | 499 |
+
+[All six clients, latency, raw samples and fixed controls](bench/README.md#historical-failures). Timings varied with machine load. Only the diagnostic text was scored. The tools did not attempt repairs.
+
 ## Contribute
 
-Install with `python -m pip install -e '.[dev]'`, run `ruff check .` and `pytest -q --cov=local_terminal_mcp`. See [Contributing](CONTRIBUTING.md) and the [MIT license](LICENSE).
+Install with `python -m pip install -e '.[dev]'`, run `ruff check .` and `pytest -q --cov=local_terminal_mcp --cov-fail-under=90`. See [Contributing](CONTRIBUTING.md) and the [MIT license](LICENSE).
