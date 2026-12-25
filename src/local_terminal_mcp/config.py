@@ -78,6 +78,10 @@ class ServerConfig:
     # one holding files you keep.
     inbox_dir: str | None = None
     inbox_ttl_days: int = 0
+    compact: bool = False
+    history: str | None = None
+    max_jobs: int = 8
+    pty: bool = False
 
     @property
     def path_secret(self) -> str:
@@ -91,6 +95,16 @@ class ServerConfig:
         (``bearer`` mode) or an unguessable secret path segment (``path``
         mode), because HTTP means it is reachable over the network.
         """
+        if not 1 <= self.max_jobs <= 32:
+            raise ConfigError("max jobs must be 1 through 32")
+        if self.pty and (self.transport != "stdio" or os.name != "posix"):
+            raise ConfigError("PTY requires POSIX stdio")
+        if self.transport == "http" and self.policy.allow_all_commands:
+            raise ConfigError("unrestricted commands require stdio")
+        if self.history and Path(self.history).expanduser().resolve().is_relative_to(
+            self.policy.root
+        ):
+            raise ConfigError("history must be outside project")
         if self.transport not in {"stdio", "http"}:
             raise ConfigError(
                 f"transport must be 'stdio' or 'http', got {self.transport!r}"
@@ -125,9 +139,7 @@ class ServerConfig:
                 f"got {self.approval_mode!r}"
             )
         if self.approval_mode == "file" and not self.approvals_dir:
-            raise ConfigError(
-                "approval mode 'file' requires --approvals-dir"
-            )
+            raise ConfigError("approval mode 'file' requires --approvals-dir")
         if not self.policy.root.is_dir():
             raise ConfigError(f"root {self.policy.root} is not a directory")
         if self.inbox_dir:

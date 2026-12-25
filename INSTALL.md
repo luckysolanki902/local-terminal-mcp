@@ -9,7 +9,7 @@ plus (optionally) auto-saving ChatGPT's own generated images into your repo.
 
 ## 1. Install the server
 
-Requires Python 3.10+.
+Requires Python 3.11+.
 
 ```bash
 git clone https://github.com/luckysolanki902/local-terminal-mcp.git

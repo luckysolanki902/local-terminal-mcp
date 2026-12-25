@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .allowlist import DynamicAllowlist
 from .approvals import Approver, Decision
+from .environment import child_env
 from .imagegen import GeneratorConfigError, build_generator_argv
 from .policy import Policy, PolicyError
 
@@ -91,6 +92,8 @@ def run_command(
             argv,
             cwd=workdir,
             capture_output=True,
+            env=child_env(),
+            stdin=subprocess.DEVNULL,
             text=True,
             timeout=policy.timeout_seconds,
             shell=False,
