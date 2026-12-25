@@ -28,3 +28,4 @@ plans/
 approvals/
 allowlist.json
 logs/
+/native/target/

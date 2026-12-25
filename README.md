@@ -8,6 +8,8 @@ Start a build, run independent checks together and follow the failing step witho
 
 ## Install
 
+Testing the [2.2 Rust preview](native/README.md)? Build it separately for local agents that only need terminal jobs. The packages below are the stable 2.1 release.
+
 Choose one method. The npm and native builds include Python. Your project tools such as Git, Node and pytest still need to be available on PATH.
 
 | Method | Check your installation |

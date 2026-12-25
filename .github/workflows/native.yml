@@ -1,0 +1,57 @@
+name: Native
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-22.04, target: linux-x64}
+          - {runner: ubuntu-24.04-arm, target: linux-arm64}
+          - {runner: macos-15, target: darwin-arm64}
+          - {runner: macos-15-intel, target: darwin-x64}
+          - {runner: windows-2025, target: win32-x64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.13"
+      - name: Check and build
+        working-directory: native
+        shell: bash
+        run: |
+          cargo fmt --check
+          cargo test --release --locked
+          cargo build --release --locked
+      - name: Compare against the published Lite bundle
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          gh release download v2.1.0 --repo luckysolanki902/cmdjet --dir baseline \
+            -p SHA256SUMS -p "cmdjet-lite-$TARGET.tar.gz" -p "startup-lite-$TARGET.json"
+          unset GH_TOKEN
+          python -m pip install "mcp>=2.4.1,<3" pytest pytest-asyncio
+          python release/compare_native.py "$TARGET" baseline results.json
+      - name: Exercise the compiled executable
+        run: python -m pytest -q tests/test_native.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: comparison-${{ matrix.target }}
+          path: results.json
+          if-no-files-found: warn
