@@ -38,6 +38,18 @@ jobs:
         run: pytest -q tests/test_v2.py tests/test_http_v2.py tests/test_surface.py tests/test_approvals.py
       - name: Check 200 paired Git calls and report latency
         run: python bench/latency.py
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e . pytest pytest-asyncio
+      - run: python -m pytest -q tests/test_lite.py
   distribution:
     runs-on: ubuntu-latest
     timeout-minutes: 12

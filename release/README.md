@@ -10,6 +10,8 @@ versions in README.md and examples/isolated.sh as well.
    [Release](../.github/workflows/release.yml) builds Python, npm, standalone
    executables and compressed runtimes. Linux x64 uses Ubuntu 22.04 and ARM64
    uses Ubuntu 24.04. macOS 15 runners build on both architectures.
+   Windows Server 2025 builds x64 standalone executables and bundles.
+   npm and Homebrew continue to target Unix.
 3. The release waits for the CI matrix and all package jobs. GitHub hosts
    SHA256SUMS and startup JSON. The container job pushes both Linux architectures
    to GHCR. For the first push confirm the package is publicly readable.
@@ -38,6 +40,10 @@ release/build.sh onefile
 release/build.sh onedir
 python release/measure.py dist/onefile/cmdjet dist/onefile.json
 python release/measure.py dist/onedir/cmdjet/cmdjet dist/onedir.json
+release/build-lite.sh onefile
+release/build-lite.sh onedir
+python release/measure.py dist/onefile/cmdjet-lite dist/onefile-lite.json
+python release/measure.py dist/onedir/cmdjet-lite/cmdjet-lite dist/onedir-lite.json
 # Set the matching target, e.g. linux-x64, linux-arm64, darwin-arm64 or darwin-x64.
 python release/pack.py linux-x64
 ```
