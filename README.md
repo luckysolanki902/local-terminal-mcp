@@ -12,18 +12,18 @@ Choose one method. The npm and native builds include Python. Your project tools 
 
 | Method | Check your installation |
 |---|---|
-| npm with Node 18+ | `npx -y cmdjet@2.0.0 --version` |
-| Python 3.11+ with uv | `uvx --python 3.13 cmdjet@2.0.0 --version` |
-| pipx | `pipx install cmdjet==2.0.0` |
+| npm with Node 18+ | `npx -y cmdjet@2.1.0 --version` |
+| Python 3.11+ with uv | `uvx --python 3.13 cmdjet@2.1.0 --version` |
+| pipx | `pipx install cmdjet==2.1.0` |
 | Homebrew | `brew install luckysolanki902/tap/cmdjet` |
-| GitHub Releases | [Standalone downloads, SHA256SUMS and startup measurements](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.0.0) |
-| Container | `docker pull ghcr.io/luckysolanki902/cmdjet:2.0.0` |
+| GitHub Releases | [Standalone downloads, SHA256SUMS and startup measurements](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.1.0) |
+| Container | `docker pull ghcr.io/luckysolanki902/cmdjet:2.1.0` |
 
-Native packages target macOS and glibc Linux on x64 and ARM64. npm installs the matching runtime as an optional dependency, so keep optional dependencies enabled. Native builds omit optional image downscaling. Install `cmdjet[images]==2.0.0` with Python for that feature. The macOS downloads are not notarized.
+npm packages target macOS and glibc Linux on x64 and ARM64. npm installs the matching runtime as an optional dependency, so keep optional dependencies enabled. Native builds omit optional image downscaling. Install `cmdjet[images]==2.1.0` with Python for that feature. The macOS downloads are not notarized.
 
-### Preview CmdJet 2.1
+### Choose a runtime
 
-The install commands above use the stable 2.0 release. The 2.1 branch adds
+CmdJet 2.1 includes
 **Lite** for local agents that use the four compact tools. Run
 `python -m cmdjet --lite` from a 2.1 installation or use the separate
 `cmdjet-lite` download for the smaller footprint. The Lite bundle includes
@@ -52,13 +52,13 @@ Change `/absolute/project` to a trusted project directory. Start with a narrow a
   "mcpServers": {
     "cmdjet": {
       "command": "npx",
-      "args": ["-y", "cmdjet@2.0.0", "--compact", "--root", "/absolute/project", "--allow-commands", "git,pytest"]
+      "args": ["-y", "cmdjet@2.1.0", "--compact", "--root", "/absolute/project", "--allow-commands", "git,pytest"]
     }
   }
 }
 ```
 
-For Python, use `uvx` as the command and replace the first two arguments with `"--python", "3.13", "cmdjet@2.0.0"`. For an installed CLI use `cmdjet` and begin the arguments at `--compact`. Verify the root with `cmdjet --compact --root "$PWD" --doctor`.
+For Python, use `uvx` as the command and replace the first two arguments with `"--python", "3.13", "cmdjet@2.1.0"`. For an installed CLI use `cmdjet` and begin the arguments at `--compact`. Verify the root with `cmdjet --compact --root "$PWD" --doctor`.
 
 **Programs run with your account's privileges.** Use a disposable checkout without credentials. For a read-only container with networking disabled, see [the isolation script](https://github.com/luckysolanki902/cmdjet/blob/main/examples/isolated.sh). The image includes Git and ripgrep.
 
@@ -68,7 +68,7 @@ Upgrading from local-terminal-mcp? The previous CLI and LTMCP_ variables are sup
 
 ## Startup and download size
 
-Each trial launches a fresh process and waits for the MCP initialization response. The harness then lists all four compact tools and verifies a real command. The first launch, medians and raw samples for each target are [release assets](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.0.0). Installation, download time and model calls are excluded. File caches are not cleared between trials.
+Each trial launches a fresh process and waits for the MCP initialization response. The harness then lists all four compact tools and verifies a real command. The first launch, medians and raw samples for each target are [release assets](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.1.0). Installation, download time and model calls are excluded. File caches are not cleared between trials.
 
 The single-file executable extracts its runtime at startup. npm and Homebrew install the runtime once. [Reproduce the comparison](https://github.com/luckysolanki902/cmdjet/blob/main/release/README.md).
 

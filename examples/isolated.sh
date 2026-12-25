@@ -8,4 +8,4 @@ exec docker run --rm -i --init --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --pids-limit 64 --memory 512m --cpus 1 \
   --tmpfs /tmp:rw,nosuid,nodev,size=64m \
   --mount "type=bind,src=$project,dst=/workspace,readonly" \
-  "${CMDJET_IMAGE:-ghcr.io/luckysolanki902/cmdjet:2.0.0}"
+  "${CMDJET_IMAGE:-ghcr.io/luckysolanki902/cmdjet:2.1.0}"
