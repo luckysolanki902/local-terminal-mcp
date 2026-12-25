@@ -536,7 +536,7 @@ still land only inside the root.
 > **Reading images back.** `read_image` returns an image file as an MCP image
 > block, so the assistant can actually *see* it — describe art, read text from a
 > screenshot/resume, etc. Large images are auto-downscaled to fit the transport
-> limit (Pillow required — `pip install -e ".[images]"`); the file on disk is
+> limit (pyvips required — `pip install -e ".[images]"`); the file on disk is
 > unchanged.
 
 ## Background jobs

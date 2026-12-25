@@ -87,11 +87,13 @@ def test_read_image_payload_small_is_exact(tmp_path: Path) -> None:
 def test_read_image_payload_downscales_large(tmp_path: Path) -> None:
     import os
 
-    from PIL import Image as PILImage
+    import pyvips
 
     # A big, high-entropy image that won't compress under the cap at full size.
-    big = PILImage.frombytes("RGB", (2000, 2000), os.urandom(2000 * 2000 * 3))
-    big.save(tmp_path / "big.png")
+    big = pyvips.Image.new_from_memory(
+        os.urandom(2000 * 2000 * 3), 2000, 2000, 3, "uchar"
+    )
+    (tmp_path / "big.png").write_bytes(big.pngsave_buffer())
     assert (tmp_path / "big.png").stat().st_size > 1_000_000
 
     policy = Policy(root=tmp_path)
@@ -120,10 +122,12 @@ def test_describe_image_small(tmp_path: Path) -> None:
 def test_describe_image_downscaled_notes_it(tmp_path: Path) -> None:
     import os
 
-    from PIL import Image as PILImage
+    import pyvips
 
-    big = PILImage.frombytes("RGB", (2000, 2000), os.urandom(2000 * 2000 * 3))
-    big.save(tmp_path / "big.png")
+    big = pyvips.Image.new_from_memory(
+        os.urandom(2000 * 2000 * 3), 2000, 2000, 3, "uchar"
+    )
+    (tmp_path / "big.png").write_bytes(big.pngsave_buffer())
     policy = Policy(root=tmp_path)
     data, fmt = executor.read_image_payload(policy, "big.png", max_bytes=500_000)
     text = executor.describe_image(policy, "big.png", data, fmt)
@@ -185,9 +189,7 @@ def test_resolve_download_contained(tmp_path: Path) -> None:
 
 
 def test_build_generator_argv_keeps_prompt_as_one_token() -> None:
-    argv = build_generator_argv(
-        "sd -p {prompt} -o {output}", "a cute cat", "out.png"
-    )
+    argv = build_generator_argv("sd -p {prompt} -o {output}", "a cute cat", "out.png")
     assert argv == ["sd", "-p", "a cute cat", "-o", "out.png"]
 
 
@@ -257,3 +259,18 @@ def test_generate_image_missing_generator(tmp_path: Path) -> None:
         executor.generate_image(
             policy, "x", "o.png", "definitely-not-a-real-binary-xyz {output}", 10
         )
+
+
+def test_oversized_or_invalid_preview(tmp_path):
+    policy = Policy(root=tmp_path)
+    path = tmp_path / "bad.png"
+    path.write_bytes(b"broken")
+    with pytest.raises(PolicyError, match="decode"):
+        executor.read_image_payload(policy, path.name, 1)
+    path.write_bytes(PNG_1X1)
+    with pytest.raises(PolicyError, match="fits"):
+        executor.read_image_payload(policy, path.name, 1)
+    with path.open("wb") as f:
+        f.truncate(64_000_001)
+    with pytest.raises(PolicyError, match="input limit"):
+        executor.read_image_payload(policy, path.name, 1)

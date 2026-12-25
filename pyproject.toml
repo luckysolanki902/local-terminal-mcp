@@ -26,8 +26,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Pillow enables read_image auto-downscaling of large images.
-images = ["pillow>=10"]
+# pyvips enables read_image auto-downscaling of large images.
+images = ["pyvips[binary]>=3.2"]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=6",
@@ -35,7 +35,7 @@ dev = [
     "httpx2>=2.10",
     "httpx>=0.27",
     "ruff>=0.6",
-    "pillow>=10",
+    "pyvips[binary]>=3.2",
 ]
 
 [project.scripts]

@@ -9,13 +9,16 @@ plus (optionally) auto-saving ChatGPT's own generated images into your repo.
 
 ## 1. Install the server
 
-Requires Python 3.11+.
+Requires Python 3.11+. The optional images extra now uses pyvips with
+bundled libvips. Reinstall the extra when upgrading. Large previews enforce
+64 MB input and 64 megapixel decoding limits. If no JPEG thumbnail fits
+the requested budget, the server reports an error.
 
 ```bash
 git clone https://github.com/luckysolanki902/local-terminal-mcp.git
 cd local-terminal-mcp
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[images]"      # [images] adds Pillow for read_image downscaling
+pip install -e ".[images]"      # [images] adds pyvips for read_image downscaling
 ```
 
 ---
