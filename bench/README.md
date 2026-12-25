@@ -108,3 +108,22 @@ sh "$repo/bench/prepare-regressions.sh"
 ROUNDS=6 runner/bin/python "$repo/bench/regressions.py"
 runner/bin/python "$repo/bench/regressions.py" regressions.json
 ```
+
+## Paired Git latency
+
+Run `python bench/latency.py` from this checkout with the package installed.
+Each CI matrix job alternates direct Git and MCP execution order, checks
+100 successful revisions and 100 missing references, and verifies eviction
+of the oldest 100 jobs. It logs raw timings and adds medians and nearest-rank
+p95 to the workflow summary. Exit and output differences fail CI. Timing
+is reported without a fixed threshold because runner contention varies.
+
+[Local macOS arm64 samples](git-latency.json) use Python 3.13 and the
+revision recorded in the file. This probe uses raw structured results.
+It includes transport and JSON processing and excludes startup from warm
+samples. The shell baseline here invokes Git directly.
+
+| Task | Direct median / p95 ms | MCP median / p95 ms |
+|---|---:|---:|
+| Revision | 10.72 / 14.12 | 19.41 / 22.16 |
+| Missing reference | 10.86 / 13.88 | 19.42 / 26.19 |

@@ -35,6 +35,8 @@ jobs:
       - run: pytest -q --cov=local_terminal_mcp --cov-report=term-missing --cov-fail-under=90
       - name: Repeat process and transport checks
         run: pytest -q tests/test_v2.py tests/test_http_v2.py tests/test_surface.py tests/test_approvals.py
+      - name: Check 200 paired Git calls and report latency
+        run: python bench/latency.py
   distribution:
     runs-on: ubuntu-latest
     timeout-minutes: 12
