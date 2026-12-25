@@ -339,7 +339,7 @@ to use the connector by name.
 
 ## Configuration reference
 
-Every option has a CLI flag and an `CMDJET_`-prefixed environment variable. CLI
+Every option has a CLI flag and a `CMDJET_`-prefixed environment variable. CLI
 flags win over environment variables.
 
 | CLI flag | Env var | Default | Meaning |
