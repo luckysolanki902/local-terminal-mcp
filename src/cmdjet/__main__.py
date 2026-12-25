@@ -10,6 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import __version__
 from .config import ConfigError, load_config
 from .policy import Policy
 
@@ -19,6 +20,7 @@ def _build_parser() -> argparse.ArgumentParser:
         prog="cmdjet",
         description="An MCP server for running allowlisted local commands.",
     )
+    parser.add_argument("--version", action="version", version=f"cmdjet {__version__}")
     parser.add_argument(
         "--root", help="Project root for working directories and file tools."
     )

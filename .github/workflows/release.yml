@@ -1,0 +1,181 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+  native:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-22.04, target: linux-x64}
+          - {runner: ubuntu-24.04-arm, target: linux-arm64}
+          - {runner: macos-15, target: darwin-arm64}
+          - {runner: macos-15-intel, target: darwin-x64}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Build standalone executables and measure MCP startup
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          pip install . pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
+          cmdjet --version
+          for format in onefile onedir; do
+            release/build.sh "$format"
+            executable="dist/$format/cmdjet"
+            if [ "$format" = onedir ]; then executable="$executable/cmdjet"; fi
+            python release/measure.py "$executable" "dist/$format.json"
+          done
+          python release/pack.py ${{ matrix.target }}
+          npm pack ./dist/package --pack-destination dist/assets --loglevel error
+          npm install --prefix "$RUNNER_TEMP/test" --ignore-scripts --no-audit --no-fund ./dist/assets/*.tgz
+          "$RUNNER_TEMP/test/node_modules/.bin/cmdjet-native" --compact --doctor
+          python release/measure.py "$RUNNER_TEMP/test/node_modules/.bin/cmdjet-native" dist/installed.json 1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: native-${{ matrix.target }}
+          path: dist/assets/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then export RELEASE_TAG="$GITHUB_REF_NAME"; fi
+          python -m pip install build twine
+          python -m build --outdir dist/assets
+          python -m twine check dist/assets/*
+          python release/pack.py wrapper
+          npm pack ./dist/package --pack-destination dist/assets
+          cp server.json LICENSE dist/assets
+          node --check release/npm/cmdjet.cjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: packages
+          path: dist/assets/
+          if-no-files-found: error
+          retention-days: 7
+  github:
+    if: github.ref_type == 'tag' && github.repository == 'luckysolanki902/cmdjet'
+    needs: [tests, native, packages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Test the npm entry point and publish checksummed assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd assets
+          npm install --prefix "$RUNNER_TEMP/test" --ignore-scripts --no-audit --no-fund --offline ./cmdjet-*.tgz ./luckysolanki902-cmdjet-linux-x64-*.tgz
+          "$RUNNER_TEMP/test/node_modules/.bin/cmdjet" --compact --doctor
+          sha256sum * > SHA256SUMS
+          python - <<'PY' > ../notes.md
+          import glob,json
+          print("Install instructions and MCP configuration are in the [README](https://github.com/luckysolanki902/cmdjet#readme).")
+          print("Choose a .tar.gz runtime for faster startup or a single executable for portability. Verify SHA256SUMS before use. macOS builds are not notarized.")
+          print("\nEach median covers eleven fresh processes on one GitHub runner. Times include MCP initialization and exclude downloads.\n")
+          print("| Target | Single file MiB | Single median ms | Bundle download MiB | Bundle median ms |")
+          print("|---|---:|---:|---:|---:|")
+          for name in sorted(glob.glob("startup-*.json")):
+              d=json.load(open(name))
+              print(f"| {name[8:-5]} | {d['onefile']['bytes']/2**20:.1f} | {d['onefile']['median_ready_ms']:.1f} | {d['archive_bytes']/2**20:.1f} | {d['onedir']['median_ready_ms']:.1f} |")
+          PY
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "CmdJet $GITHUB_REF_NAME" --notes-file ../notes.md ./*
+  pypi:
+    if: vars.PYPI_ENABLED == 'true'
+    needs: github
+    environment: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: packages
+          path: artifacts
+      - run: mkdir dist && cp artifacts/*.whl artifacts/*.tar.gz dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+  npm:
+    needs: github
+    if: vars.NPM_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          path: assets
+          merge-multiple: true
+      - run: |
+          for pkg in assets/luckysolanki902-*.tgz assets/cmdjet-*.tgz; do
+            npm publish "$pkg" --access public --provenance --ignore-scripts
+          done
+  container:
+    needs: github
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image=ghcr.io/luckysolanki902/cmdjet
+          docker buildx build --platform linux/amd64,linux/arm64 --push -t "$image:${GITHUB_REF_NAME#v}" -t "$image:latest" --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" .
+  registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Publish the verified PyPI server to the MCP Registry
+        run: |
+          curl --retry 3 -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/mcp-publisher_linux_amd64.tar.gz -o publisher.tgz
+          echo 'f4d61a0bff64fb829bb9be5baaa09e9d1fa3f63ada3f25d2017ce3a4109ba694  publisher.tgz' | sha256sum --check
+          tar -xzf publisher.tgz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          for delay in 5 15 30 60; do
+            sleep "$delay"
+            ./mcp-publisher publish && exit 0
+          done
+          exit 1
