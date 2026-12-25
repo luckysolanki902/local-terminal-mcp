@@ -111,7 +111,11 @@ def path_escape_reason(argv: list[str]) -> str | None:
     directory inside the root stays inside the root, so it is allowed — this
     keeps false positives low (e.g. ``git log origin/main`` is fine).
     """
+    import os
+
     for token in argv[1:]:
+        if os.name == "nt" and (os.path.splitdrive(token)[0] or token.startswith("\\")):
+            return f"argument {token!r} is rooted or drive-qualified"
         if token.startswith(("/", "~")):
             return f"argument {token!r} is an absolute or home path"
         parts = token.replace("\\", "/").split("/")

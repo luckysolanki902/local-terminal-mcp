@@ -15,36 +15,13 @@ from urllib.parse import quote
 from mcp.server.mcpserver import Image, MCPServer
 
 from . import __version__, executor
-from .allowlist import DynamicAllowlist
-from .approvals import (
-    Approver,
-    AutoDenyApprover,
-    FileApprovalQueue,
-    TTYApprover,
-)
+from .access import build_approver, build_store
 from .config import ServerConfig
 from .jobs import DEFAULT_JOB_TIMEOUT, Job
 from .patch import PatchSyntaxError
 from .patch import apply_patch as apply_patch_impl
 from .policy import Policy, PolicyError
 from .sessions import SessionManager
-
-
-def build_store(config: ServerConfig) -> DynamicAllowlist | None:
-    """The persistent allowlist that 'always allow' appends to, if configured."""
-    if config.allowlist_file:
-        return DynamicAllowlist(config.allowlist_file)
-    return None
-
-
-def build_approver(config: ServerConfig) -> Approver:
-    """Build the approver for commands not on the allowlist."""
-    if config.approval_mode == "tty":
-        return TTYApprover()
-    if config.approval_mode == "file":
-        assert config.approvals_dir is not None  # ensured by config.validate()
-        return FileApprovalQueue(config.approvals_dir, config.approval_timeout)
-    return AutoDenyApprover()
 
 
 def build_server(config: ServerConfig) -> MCPServer:

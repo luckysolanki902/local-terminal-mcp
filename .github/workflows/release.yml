@@ -13,11 +13,12 @@ jobs:
     uses: ./.github/workflows/ci.yml
   native:
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         include:
+          - {runner: windows-2025, target: win32-x64}
           - {runner: ubuntu-22.04, target: linux-x64}
           - {runner: ubuntu-24.04-arm, target: linux-arm64}
           - {runner: macos-15, target: darwin-arm64}
@@ -30,18 +31,32 @@ jobs:
         with:
           python-version: '3.13'
       - name: Build standalone executables and measure MCP startup
+        shell: bash
         run: |
+          set -eu
           python -m venv .venv
-          source .venv/bin/activate
-          pip install . pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
+          suffix=""
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            source .venv/Scripts/activate
+            suffix=.exe
+          else
+            source .venv/bin/activate
+          fi
+          python -m pip install . pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
           cmdjet --version
           for format in onefile onedir; do
-            release/build.sh "$format"
-            executable="dist/$format/cmdjet"
-            if [ "$format" = onedir ]; then executable="$executable/cmdjet"; fi
-            python release/measure.py "$executable" "dist/$format.json"
+            for flavor in "" "-lite"; do
+              bash "release/build$flavor.sh" "$format"
+              name="cmdjet$flavor"
+              executable="dist/$format/$name$suffix"
+              if [ "$format" = onedir ]; then executable="dist/$format/$name/$name$suffix"; fi
+              python release/measure.py "$executable" "dist/$format$flavor.json"
+            done
           done
           python release/pack.py ${{ matrix.target }}
+      - name: Test Unix npm runtime
+        if: runner.os != 'Windows'
+        run: |
           npm pack ./dist/package --pack-destination dist/assets --loglevel error
           npm install --prefix "$RUNNER_TEMP/test" --ignore-scripts --no-audit --no-fund ./dist/assets/*.tgz
           "$RUNNER_TEMP/test/node_modules/.bin/cmdjet-native" --compact --doctor

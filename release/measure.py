@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import platform
 import statistics
 import sys
@@ -13,9 +14,17 @@ from mcp.client.stdio import StdioServerParameters, stdio_client
 
 
 async def sample(executable):
+    windows = os.name == "nt"
+    command = "git --version" if windows else "echo verified"
     params = StdioServerParameters(
         command=str(executable.resolve()),
-        args=["--compact", "--root", str(Path.cwd()), "--allow-commands", "echo"],
+        args=[
+            "--compact",
+            "--root",
+            str(Path.cwd()),
+            "--allow-commands",
+            "git" if windows else "echo",
+        ],
     )
     start = time.perf_counter()
     async with (
@@ -29,9 +38,11 @@ async def sample(executable):
         assert len((await session.list_tools()).tools) == 4
         msg = await session.call_tool(
             "terminal_execute",
-            {"request": {"command": "echo verified", "brief": True, "wait": 5}},
+            {"request": {"command": command, "brief": True, "wait": 5}},
         )
-        assert not msg.is_error and msg.content[0].text.strip() == "verified"
+        assert not msg.is_error
+        output = msg.content[0].text.strip()
+        assert output.startswith("git version ") if windows else output == "verified"
         return [round(1000 * (t - start), 2) for t in (ready, time.perf_counter())]
 
 
@@ -47,8 +58,9 @@ async def main():
         "bytes": exe.stat().st_size,
         "first_ready_ms": samples[0][0],
         "median_ready_ms": statistics.median(r[0] for r in samples),
-        "median_echo_ms": statistics.median(r[1] for r in samples),
-        "samples_ready_echo_ms": samples,
+        "command": "git --version" if os.name == "nt" else "echo verified",
+        "median_command_ms": statistics.median(r[1] for r in samples),
+        "samples_ready_command_ms": samples,
     }
     print(json.dumps(result))
     Path(output).write_text(json.dumps(result, indent=2) + "\n")

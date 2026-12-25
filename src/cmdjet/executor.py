@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .allowlist import DynamicAllowlist
 from .approvals import Approver, Decision
-from .environment import child_env
+from .environment import child_env, resolve_program
 from .imagegen import GeneratorConfigError, build_generator_argv
 from .policy import Policy, PolicyError
 
@@ -81,6 +81,7 @@ def run_command(
     """
     argv = policy.parse_structure(command)
     _authorize(policy, argv, command, store, approver)
+    resolve_program(argv)
     workdir = policy.resolve_path(cwd) if cwd else policy.root
     if not workdir.is_dir():
         raise PolicyError(f"working directory {cwd!r} is not a directory")

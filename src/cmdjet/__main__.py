@@ -290,17 +290,22 @@ def main(argv: list[str] | None = None) -> int:
     if raw and raw[0] in _SUBCOMMANDS:
         return _approvals_cli(raw)
 
-    args = _build_parser().parse_args(raw)
+    parser = _build_parser()
+    parser.add_argument("--lite", action="store_true", help="Compact stdio only")
+    args = parser.parse_args(raw)
+    if args.lite:
+        args.compact = True
     try:
         config = _apply_overrides(args)
         config.validate()
+        if args.lite and config.transport != "stdio":
+            raise ConfigError("--lite requires stdio")
     except ConfigError as exc:
         print(f"configuration error: {exc}", file=sys.stderr)
         return 2
 
     # Imported here so that --help and config errors don't require the MCP
     # runtime dependencies to be importable.
-    from .server import run
 
     if args.doctor:
         import json
@@ -324,6 +329,10 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
         return 0
+    if args.lite:
+        from .lite import run
+    else:
+        from .server import run
     run(config)
     return 0
 

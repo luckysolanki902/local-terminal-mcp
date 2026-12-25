@@ -46,7 +46,7 @@ if sys.argv[1] == "wrapper":
     shutil.copy("release/npm/cmdjet.cjs", out)
 else:
     target = sys.argv[1]
-    assert target in targets
+    assert target in [*targets, "win32-x64"]
     system, arch = target.split("-")
     assert sys.platform == system
     assert platform.machine().lower() in (
@@ -63,9 +63,12 @@ else:
         meta["libc"] = ["glibc"]
     root = Path("dist/onedir/cmdjet")
     shutil.copytree(root, out / "bin")
+    license_path = Path(sysconfig.get_path("stdlib")) / "LICENSE.txt"
+    if not license_path.exists():
+        license_path = Path(sys.base_prefix) / "LICENSE.txt"
     licenses = [
         Path("THIRD_PARTY_NOTICES.md").read_text(),
-        (Path(sysconfig.get_path("stdlib")) / "LICENSE.txt").read_text(),
+        license_path.read_text(encoding="utf-8"),
     ]
     for dist in sorted(
         importlib.metadata.distributions(), key=lambda d: d.name.lower()
@@ -82,18 +85,26 @@ else:
     (out / "README.md").write_text(
         f"# CmdJet for {target}\n\nInstall with `npm install -g cmdjet`.\n"
     )
-    with tarfile.open(assets / f"cmdjet-{target}.tar.gz", "w:gz") as tar:
-        for f in ("bin", "LICENSE", "THIRD_PARTY.txt"):
-            tar.add(out / f, arcname=f)
-    shutil.copy("dist/onefile/cmdjet", assets / f"cmdjet-{target}")
     shutil.copy(out / "THIRD_PARTY.txt", assets / f"licenses-{target}.txt")
-    stats = {
-        kind: json.loads(Path(f"dist/{kind}.json").read_text())
-        for kind in ("onefile", "onedir")
-    }
-    stats["unpacked_bytes"] = sum(
-        f.stat().st_size for f in (out / "bin").rglob("*") if f.is_file()
-    )
-    stats["archive_bytes"] = (assets / f"cmdjet-{target}.tar.gz").stat().st_size
-    (assets / f"startup-{target}.json").write_text(json.dumps(stats, indent=2) + "\n")
+    suffix = ".exe" if system == "win32" else ""
+    for flavor in ("", "-lite"):
+        program = "cmdjet" + flavor
+        key = program + "-" + target
+        base = Path("dist/onedir") / program
+        archive = assets / (key + ".tar.gz")
+        with tarfile.open(archive, "w:gz") as tar:
+            tar.add(base, arcname="bin")
+            for f in ("LICENSE", "THIRD_PARTY.txt"):
+                tar.add(out / f, arcname=f)
+        shutil.copy(Path("dist/onefile") / (program + suffix), assets / (key + suffix))
+        stats = {
+            kind: json.loads(Path(f"dist/{kind}{flavor}.json").read_text())
+            for kind in ("onefile", "onedir")
+        }
+        stats["unpacked_bytes"] = sum(
+            f.stat().st_size for f in base.rglob("*") if f.is_file()
+        )
+        stats["archive_bytes"] = archive.stat().st_size
+        report = assets / f"startup{flavor}-{target}.json"
+        report.write_text(json.dumps(stats, indent=2) + "\n")
 (out / "package.json").write_text(json.dumps(meta, indent=2) + "\n")

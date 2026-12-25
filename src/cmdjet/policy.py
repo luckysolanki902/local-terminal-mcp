@@ -119,6 +119,8 @@ class Policy:
             # "&&", "|" and ">" as their own tokens, while still respecting
             # quotes (so `rg "a|b"` keeps "a|b" as a single literal token).
             lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+            if os.name == "nt":
+                lexer.escape = ""
             lexer.whitespace_split = True
             tokens = list(lexer)
         except ValueError as exc:  # e.g. unbalanced quotes
@@ -134,6 +136,8 @@ class Policy:
                     "run one command per call"
                 )
 
+        if os.name == "nt" and any(c in tokens[0] for c in "/\\:"):
+            raise PolicyError("program must be a bare name")
         return tokens
 
     def program_of(self, argv: list[str]) -> str:
@@ -169,6 +173,8 @@ class Policy:
         if not self.is_allowed(tokens):
             program = self.program_of(tokens)
             raise PolicyError(f"command {program!r} is not on the allowlist")
+        if os.name == "nt" and any(c in tokens[0] for c in "/\\:"):
+            raise PolicyError("program must be a bare name")
         return tokens
 
     # -- path handling -----------------------------------------------------
