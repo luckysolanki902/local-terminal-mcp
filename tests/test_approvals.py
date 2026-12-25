@@ -96,17 +96,13 @@ def test_approve_once_runs_but_does_not_persist(tmp_path: Path) -> None:
     store = DynamicAllowlist(tmp_path / "allow.json")
     approver = _StubApprover(Decision.ONCE)
 
-    out = executor.run_command(
-        policy, "echo hi", store=store, approver=approver
-    )
+    out = executor.run_command(policy, "echo hi", store=store, approver=approver)
     assert "hi" in out
     # echo is static-allowed, so the approver is never consulted.
     assert approver.asked == []
 
     # 'true' is not allowed → approver consulted, allowed once, not persisted.
-    out = executor.run_command(
-        policy, "true", store=store, approver=approver
-    )
+    out = executor.run_command(policy, "true", store=store, approver=approver)
     assert approver.asked == ["true"]
     assert store.contains("true") is False
 
@@ -123,3 +119,44 @@ def test_approve_always_persists(tmp_path: Path) -> None:
     approver2 = _StubApprover(Decision.DENY)
     executor.run_command(policy, "true", store=store, approver=approver2)
     assert approver2.asked == []  # served from the persisted allowlist
+
+
+def test_concurrent_decisions_stay_with_their_requests(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    queue = FileApprovalQueue(tmp_path, timeout_seconds=8)
+    queue.poll_interval = 0.002
+    expected = list(Decision) * 8
+    with ThreadPoolExecutor(max_workers=len(expected)) as pool:
+        jobs = [
+            pool.submit(queue.request, "tool", str(i)) for i in range(len(expected))
+        ]
+        seen = set()
+        deadline = time.monotonic() + 6
+        while len(seen) < len(jobs) and time.monotonic() < deadline:
+            for request in queue.list_pending():
+                if request.id not in seen:
+                    queue.decide(request.id, expected[int(request.command)])
+                    seen.add(request.id)
+            time.sleep(0.002)
+        assert len(seen) == len(jobs)
+        assert [j.result() for j in jobs] == expected
+    assert not list(queue.requests.iterdir())
+    assert not list(queue.decisions.iterdir())
+
+
+def test_decision_publish_failure_is_clean(tmp_path, monkeypatch):
+    queue = FileApprovalQueue(tmp_path)
+
+    def interrupted(source, target):
+        assert source.parent == queue.decisions
+        assert not target.exists()
+        assert source.read_text()
+        raise OSError("simulated interrupted publication")
+
+    monkeypatch.setattr(Path, "replace", interrupted)
+    with pytest.raises(OSError):
+        queue.decide("a" * 12, Decision.ONCE)
+    assert not list(queue.decisions.iterdir())
+    with pytest.raises(ValueError):
+        queue.decide("../elsewhere", Decision.ALWAYS)

@@ -26,6 +26,7 @@ import enum
 import json
 import os
 import sys
+import tempfile
 import time
 import uuid
 from dataclasses import dataclass
@@ -87,6 +88,20 @@ class PendingApproval:
     created_at: float
 
 
+def _publish(path: Path, payload: dict) -> None:
+    """Make the JSON visible to concurrent readers only after closing it."""
+    stream = tempfile.NamedTemporaryFile(
+        dir=path.parent, mode="w", encoding="utf-8", delete=False
+    )
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            json.dump(payload, stream)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 class FileApprovalQueue:
     """Approval coordinated through a directory shared with the CLI.
 
@@ -111,16 +126,14 @@ class FileApprovalQueue:
         req_id = uuid.uuid4().hex[:12]
         req_path = self.requests / f"{req_id}.json"
         dec_path = self.decisions / f"{req_id}.json"
-        req_path.write_text(
-            json.dumps(
-                {
-                    "id": req_id,
-                    "program": program,
-                    "command": command,
-                    "created_at": time.time(),
-                }
-            ),
-            encoding="utf-8",
+        _publish(
+            req_path,
+            {
+                "id": req_id,
+                "program": program,
+                "command": command,
+                "created_at": time.time(),
+            },
         )
         try:
             deadline = time.monotonic() + self.timeout_seconds
@@ -160,6 +173,6 @@ class FileApprovalQueue:
         return items
 
     def decide(self, req_id: str, decision: Decision) -> None:
-        (self.decisions / f"{req_id}.json").write_text(
-            json.dumps({"decision": decision.value}), encoding="utf-8"
-        )
+        if len(req_id) != 12 or any(c not in "0123456789abcdef" for c in req_id):
+            raise ValueError("invalid approval id")
+        _publish(self.decisions / f"{req_id}.json", {"decision": decision.value})
