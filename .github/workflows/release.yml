@@ -3,6 +3,15 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      npm_tag:
+        description: 'Retry npm only for a published vX.Y.Z release (main only)'
+        type: string
+        required: false
+      sums_digest:
+        description: 'Verified SHA-256 of the release SHA256SUMS file for npm retry'
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -10,8 +19,10 @@ concurrency:
 
 jobs:
   tests:
+    if: ${{ !inputs.npm_tag }}
     uses: ./.github/workflows/ci.yml
   native:
+    if: ${{ !inputs.npm_tag }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     strategy:
@@ -70,6 +81,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   packages:
+    if: ${{ !inputs.npm_tag }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -140,7 +152,11 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
   npm:
     needs: github
-    if: vars.NPM_ENABLED == 'true'
+    if: >-
+      !cancelled() && vars.NPM_ENABLED == 'true' &&
+      github.repository == 'luckysolanki902/cmdjet' &&
+      (needs.github.result == 'success' ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.npm_tag != ''))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -150,11 +166,28 @@ jobs:
         with:
           node-version: '24'
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        if: ${{ !inputs.npm_tag }}
         with:
           path: assets
           merge-multiple: true
-      - run: |
-          for pkg in assets/luckysolanki902-*.tgz assets/cmdjet-*.tgz; do
+      - name: Retrieve and verify previously released npm archives
+        if: inputs.npm_tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.npm_tag }}
+          DIGEST: ${{ inputs.sums_digest }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" --dir assets -p SHA256SUMS -p '*.tgz'
+          cd assets
+          echo "$DIGEST  SHA256SUMS" | sha256sum --check
+          for pkg in *.tgz; do
+            awk -v file="$pkg" '$2==file' SHA256SUMS | sha256sum --check
+          done
+      - name: Publish platform packages before the launcher
+        run: |
+          for pkg in ./assets/luckysolanki902-*.tgz ./assets/cmdjet-*.tgz; do
             npm publish "$pkg" --access public --provenance --ignore-scripts
           done
   container:
