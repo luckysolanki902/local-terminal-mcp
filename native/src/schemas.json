@@ -1,0 +1,271 @@
+{
+  "execute": {
+    "additionalProperties": false,
+    "properties": {
+      "brief": {
+        "default": false,
+        "title": "Brief",
+        "type": "boolean"
+      },
+      "budget": {
+        "default": 4096,
+        "maximum": 100000,
+        "minimum": 32,
+        "title": "Budget",
+        "type": "integer"
+      },
+      "command": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Command",
+        "type": "string"
+      },
+      "cwd": {
+        "default": "",
+        "title": "Cwd",
+        "type": "string"
+      },
+      "interactive": {
+        "const": false,
+        "default": false
+      },
+      "timeout": {
+        "default": 600,
+        "maximum": 43200,
+        "minimum": 1,
+        "title": "Timeout",
+        "type": "integer"
+      },
+      "token_budget": {
+        "default": 100000,
+        "maximum": 100000,
+        "minimum": 32,
+        "title": "Token Budget",
+        "type": "integer"
+      },
+      "view": {
+        "default": "raw",
+        "enum": [
+          "raw",
+          "errors",
+          "summary",
+          "status"
+        ],
+        "title": "View",
+        "type": "string"
+      },
+      "wait": {
+        "default": 0,
+        "maximum": 60,
+        "minimum": 0,
+        "title": "Wait",
+        "type": "number"
+      }
+    },
+    "required": [
+      "command"
+    ],
+    "title": "Execute",
+    "type": "object"
+  },
+  "manage": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "default": "",
+        "title": "Id",
+        "type": "string"
+      },
+      "op": {
+        "enum": [
+          "list",
+          "cancel",
+          "plan",
+          "stop_plan",
+          "reserve",
+          "release",
+          "leases",
+          "watch",
+          "forget"
+        ],
+        "title": "Op",
+        "type": "string"
+      },
+      "seconds": {
+        "default": 300,
+        "maximum": 3600,
+        "minimum": 1,
+        "title": "Seconds",
+        "type": "integer"
+      },
+      "value": {
+        "default": "",
+        "maxLength": 4096,
+        "title": "Value",
+        "type": "string"
+      },
+      "wait": {
+        "default": 0,
+        "maximum": 60,
+        "minimum": 0,
+        "title": "Wait",
+        "type": "number"
+      }
+    },
+    "required": [
+      "op"
+    ],
+    "title": "Manage",
+    "type": "object"
+  },
+  "observe": {
+    "additionalProperties": false,
+    "properties": {
+      "after": {
+        "default": 0,
+        "minimum": 0,
+        "title": "After",
+        "type": "integer"
+      },
+      "budget": {
+        "default": 4096,
+        "maximum": 100000,
+        "minimum": 32,
+        "title": "Budget",
+        "type": "integer"
+      },
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "match": {
+        "default": "",
+        "maxLength": 256,
+        "title": "Match",
+        "type": "string"
+      },
+      "token_budget": {
+        "default": 100000,
+        "maximum": 100000,
+        "minimum": 32,
+        "title": "Token Budget",
+        "type": "integer"
+      },
+      "view": {
+        "default": "raw",
+        "enum": [
+          "raw",
+          "summary",
+          "errors",
+          "search",
+          "status"
+        ],
+        "title": "View",
+        "type": "string"
+      },
+      "wait": {
+        "default": 0,
+        "maximum": 60,
+        "minimum": 0,
+        "title": "Wait",
+        "type": "number"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "title": "Observe",
+    "type": "object"
+  },
+  "plan": {
+    "$defs": {
+      "Step": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "After",
+            "type": "array"
+          },
+          "command": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Command",
+            "type": "string"
+          },
+          "cwd": {
+            "default": "",
+            "title": "Cwd",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-zA-Z0-9_-]{1,48}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "ready": {
+            "default": "",
+            "maxLength": 128,
+            "title": "Ready",
+            "type": "string"
+          },
+          "resource": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Resource",
+            "type": "string"
+          },
+          "timeout": {
+            "default": 600,
+            "maximum": 43200,
+            "minimum": 1,
+            "title": "Timeout",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "command"
+        ],
+        "title": "Step",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "on_error": {
+        "default": "continue",
+        "enum": [
+          "continue",
+          "stop"
+        ],
+        "title": "On Error",
+        "type": "string"
+      },
+      "parallel": {
+        "default": 4,
+        "maximum": 8,
+        "minimum": 1,
+        "title": "Parallel",
+        "type": "integer"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/$defs/Step"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "steps"
+    ],
+    "title": "Plan",
+    "type": "object"
+  }
+}

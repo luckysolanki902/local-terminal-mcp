@@ -55,16 +55,25 @@ jobs:
           fi
           python -m pip install . pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
           cmdjet --version
+          cargo fetch --manifest-path native/Cargo.toml --locked
+          cargo build --manifest-path native/Cargo.toml --release --locked
           for format in onefile onedir; do
             for flavor in "" "-lite"; do
               bash "release/build$flavor.sh" "$format"
               name="cmdjet$flavor"
               executable="dist/$format/$name$suffix"
               if [ "$format" = onedir ]; then executable="dist/$format/$name/$name$suffix"; fi
+              if [[ "$format" == onedir && "$name" == cmdjet ]]; then
+                python release/bundle.py
+                "$executable" --compact --doctor | grep '"runtime":"rust"'
+                "$executable" --compact --approval none --doctor | grep '"python"'
+              fi
               python release/measure.py "$executable" "dist/$format$flavor.json"
             done
           done
+          python release/measure.py "native/target/release/cmdjet-native$suffix" "dist/native.json"
           python release/pack.py ${{ matrix.target }}
+          cp dist/native.json dist/assets/native-${{ matrix.target }}.json
       - name: Test Unix npm runtime
         if: runner.os != 'Windows'
         run: |
@@ -72,6 +81,7 @@ jobs:
           source .venv/bin/activate
           npm install --prefix "$RUNNER_TEMP/test" --ignore-scripts --no-audit --no-fund ./dist/assets/*.tgz
           "$RUNNER_TEMP/test/node_modules/.bin/cmdjet-native" --compact --doctor
+          "$RUNNER_TEMP/test/node_modules/.bin/cmdjet-native" --compact --approval none --doctor | grep '"python"'
           python release/measure.py "$RUNNER_TEMP/test/node_modules/.bin/cmdjet-native" dist/installed.json 1
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:

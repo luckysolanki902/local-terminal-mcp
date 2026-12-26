@@ -45,6 +45,8 @@ if sys.argv[1] == "wrapper":
     shutil.copy("README.md", out)
     shutil.copy("release/npm/cmdjet.cjs", out)
 else:
+    from bundle import licenses as rust_licenses
+
     target = sys.argv[1]
     assert target in [*targets, "win32-x64"]
     system, arch = target.split("-")
@@ -67,6 +69,7 @@ else:
     if not license_path.exists():
         license_path = Path(sys.base_prefix) / "LICENSE.txt"
     licenses = [
+        *rust_licenses(),
         Path("THIRD_PARTY_NOTICES.md").read_text(),
         license_path.read_text(encoding="utf-8"),
     ]
@@ -81,12 +84,16 @@ else:
                     f"{dist.name} {dist.version}\n"
                     + file.locate().read_text(errors="replace")
                 )
-    (out / "THIRD_PARTY.txt").write_text("\n\n".join(licenses))
+    (out / "THIRD_PARTY.txt").write_text("\n\n".join(licenses), encoding="utf-8")
     (out / "README.md").write_text(
         f"# CmdJet for {target}\n\nInstall with `npm install -g cmdjet`.\n"
     )
     shutil.copy(out / "THIRD_PARTY.txt", assets / f"licenses-{target}.txt")
     suffix = ".exe" if system == "win32" else ""
+    shutil.copy(
+        Path("native/target/release") / ("cmdjet-native" + suffix),
+        assets / ("cmdjet-native-" + target + suffix),
+    )
     for flavor in ("", "-lite"):
         program = "cmdjet" + flavor
         key = program + "-" + target

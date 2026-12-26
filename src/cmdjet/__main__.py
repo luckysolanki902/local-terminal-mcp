@@ -314,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             json.dumps(
                 dict(
+                    runtime="python",
                     root=str(config.policy.root),
                     transport=config.transport,
                     compact=config.compact,
