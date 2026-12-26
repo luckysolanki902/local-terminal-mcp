@@ -1,4 +1,4 @@
-# CmdJet Native 2.2 preview
+# CmdJet Native 2.2
 
 This Rust executable serves local MCP clients over stdio. It starts without Python, Node or a daemon. Build with Rust 1.87 or newer from the repository root.
 

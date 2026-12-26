@@ -4,44 +4,37 @@
 
 Start a build, run independent checks together and follow the failing step without sending the entire log back to the model. CmdJet exposes four tools in compact mode and runs locally over MCP.
 
+**CmdJet 2.2** brings the four compact tools to a standalone Rust executable under 700 KB. Across five platforms, median time to MCP initialization fell from 138–413 ms with 2.1 Lite to **1.46–15.57 ms** with Rust. [See the measurements](#startup-and-download-size).
+
 [Install](#install) · [Benchmarks](https://github.com/luckysolanki902/cmdjet/blob/main/bench/README.md) · [Security](https://github.com/luckysolanki902/cmdjet/blob/main/SECURITY.md) · [Releases](https://github.com/luckysolanki902/cmdjet/releases) · [Glama listing under the former name](https://glama.ai/mcp/servers/luckysolanki902/local-terminal-mcp)
 
 ## Install
 
-**2.2 preview** · In the full directory bundle, `cmdjet --compact` uses Rust by default. HTTP, PTYs, history, approvals and environment configuration use the bundled Python server. Check the selection with `--doctor`. The [runtime guide](native/README.md) covers supported options and output retention. The public install commands below still use stable 2.1.
-
-Choose one method. The npm and native builds include Python. Your project tools such as Git, Node and pytest still need to be available on PATH.
+Choose one method. The npm package and full directory bundles include both Rust and Python. Your project tools such as Git, Node and pytest still need to be available on PATH.
 
 | Method | Check your installation |
 |---|---|
-| npm with Node 18+ | `npx -y cmdjet@2.1.0 --version` |
-| Python 3.11+ with uv | `uvx --python 3.13 cmdjet@2.1.0 --version` |
-| pipx | `pipx install cmdjet==2.1.0` |
+| npm with Node 18+ | `npx -y cmdjet@2.2.0 --version` |
+| Python 3.11+ with uv | `uvx --python 3.13 cmdjet@2.2.0 --version` |
+| pipx | `pipx install cmdjet==2.2.0` |
 | Homebrew | `brew install luckysolanki902/tap/cmdjet` |
-| GitHub Releases | [Standalone downloads, SHA256SUMS and startup measurements](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.1.0) |
-| Container | `docker pull ghcr.io/luckysolanki902/cmdjet:2.1.0` |
+| GitHub Releases | [Standalone downloads, SHA256SUMS and startup measurements](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.2.0) |
+| Container | `docker pull ghcr.io/luckysolanki902/cmdjet:2.2.0` |
 
-npm packages target macOS and glibc Linux on x64 and ARM64. npm installs the matching runtime as an optional dependency, so keep optional dependencies enabled. Native builds omit optional image downscaling. Install `cmdjet[images]==2.1.0` with Python for that feature. The macOS downloads are not notarized.
+npm packages target macOS and glibc Linux on x64 and ARM64. npm installs the matching runtime as an optional dependency, so keep optional dependencies enabled. Native builds omit optional image downscaling. Install `cmdjet[images]==2.2.0` with Python for that feature. The macOS downloads are not notarized.
 
 ### Choose a runtime
 
-CmdJet 2.1 includes
-**Lite** for local agents that use the four compact tools. Run
-`python -m cmdjet --lite` from a 2.1 installation or use the separate
-`cmdjet-lite` download for the smaller footprint. The Lite bundle includes
-Python and starts without extracting an executable on every launch.
-
-Lite uses the same command policies, approvals, workflow scheduler and output
-limits. It serves tools over stdio only, accepts frames up to 1 MiB and
-handles up to 16 simultaneous calls. Use `terminal_manage` for job cancellation.
-Use the full server for HTTP, file and image tools, and SDK transport features.
+- **For everyday use**, run `cmdjet --compact` via npm, Homebrew or the extracted full directory bundle. Basic sessions start in Rust. The launcher selects Python for approvals, history, PTYs, HTTP, advanced options or CmdJet environment settings. Add `--doctor` to check your configuration.
+- **For the smallest install**, download `cmdjet-native` for your platform. No Python or Node required. Set an explicit command allowlist. See the [runtime guide](https://github.com/luckysolanki902/cmdjet/blob/main/native/README.md) for examples, parser limits and retention.
+- **For Python integrations**, PyPI, the container and the original full and Lite single-file downloads use Python. Run `python -m cmdjet --lite` for the compact stdio server.
 
 **Windows x64** builds include `cmdjet-win32-x64.exe` and
 `cmdjet-lite-win32-x64.exe`. To use the faster installed runtime,
 extract the corresponding `.tar.gz` into a new directory and keep the
 `bin` folder intact. In PowerShell, verify the archive with
-`Get-FileHash .\cmdjet-lite-win32-x64.tar.gz -Algorithm SHA256`
-against SHA256SUMS, then run `.\bin\cmdjet-lite.exe --doctor`.
+`Get-FileHash .\cmdjet-win32-x64.tar.gz -Algorithm SHA256`
+against SHA256SUMS, then run `.\bin\cmdjet.exe --compact --doctor`.
 Allow native executables such as `git` on PATH. Windows batch files,
 shell built-ins and PTY sessions are unsupported. Windows builds are unsigned.
 
@@ -54,13 +47,13 @@ Change `/absolute/project` to a trusted project directory. Start with a narrow a
   "mcpServers": {
     "cmdjet": {
       "command": "npx",
-      "args": ["-y", "cmdjet@2.1.0", "--compact", "--root", "/absolute/project", "--allow-commands", "git,pytest"]
+      "args": ["-y", "cmdjet@2.2.0", "--compact", "--root", "/absolute/project", "--allow-commands", "git,pytest"]
     }
   }
 }
 ```
 
-For Python, use `uvx` as the command and replace the first two arguments with `"--python", "3.13", "cmdjet@2.1.0"`. For an installed CLI use `cmdjet` and begin the arguments at `--compact`. Verify the root with `cmdjet --compact --root "$PWD" --doctor`.
+For Python, use `uvx` as the command and replace the first two arguments with `"--python", "3.13", "cmdjet@2.2.0"`. For an installed CLI use `cmdjet` and begin the arguments at `--compact`. Verify the root with `cmdjet --compact --root "$PWD" --doctor`.
 
 **Programs run with your account's privileges.** Use a disposable checkout without credentials. For a read-only container with networking disabled, see [the isolation script](https://github.com/luckysolanki902/cmdjet/blob/main/examples/isolated.sh). The image includes Git and ripgrep.
 
@@ -70,9 +63,25 @@ Upgrading from local-terminal-mcp? The previous CLI and LTMCP_ variables are sup
 
 ## Startup and download size
 
-Each trial launches a fresh process and waits for the MCP initialization response. The harness then lists all four compact tools and verifies a real command. The first launch, medians and raw samples for each target are [release assets](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.1.0). Installation, download time and model calls are excluded. File caches are not cleared between trials.
+On Apple Silicon, the median time from launching CmdJet to finishing a verified command dropped from **144.45 ms to 7.93 ms**. That includes MCP initialization and discovery of all four tools.
 
-The single-file executable extracts its runtime at startup. npm and Homebrew install the runtime once. [Reproduce the comparison](https://github.com/luckysolanki902/cmdjet/blob/main/release/README.md).
+[Native job results](https://github.com/luckysolanki902/cmdjet/actions/runs/51888951683) compare the standalone Rust executable with the installed [2.1.0 Lite bundle](https://github.com/luckysolanki902/cmdjet/releases/tag/v2.1.0). Each runner alternated launch order across 21 pairs. Startup includes creation of a new process and MCP initialization. The final time includes tool discovery and a verified command. Windows runs git --version. Unix runs echo verified. Times are milliseconds.
+
+| Runner | 2.1 median | Rust median | Rust first | Rust p95 | Rust through command, median | Rust bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| darwin-arm64 | 138.30 | 4.30 | 13.99 | 9.25 | 7.93 | 620,432 |
+| darwin-x64 | 412.71 | 14.36 | 17.70 | 47.04 | 24.58 | 627,832 |
+| linux-arm64 | 159.13 | 1.56 | 1.85 | 1.85 | 5.43 | 660,568 |
+| linux-x64 | 181.94 | 1.46 | 1.68 | 1.68 | 5.29 | 675,712 |
+| win32-x64 | 227.68 | 15.57 | 19.34 | 17.08 | 47.17 | 620,032 |
+
+102 of 105 Rust launches initialized in under 30 ms. Three Intel Mac launches took 39.76, 47.04 and 100.94 ms. Every platform met the median target. Windows took 47.17 ms at the median through the first Git command.
+
+These timings exclude installation, downloads and model latency. File caches are left intact. Results come from one runner per target. Platform verification can add delay on a newly downloaded binary. An earlier local prototype took 307 ms on its first measured launch.
+
+The size column measures just the Rust executable. The full bundle includes Python. npm launcher overhead is outside this comparison.
+
+[Raw samples](https://github.com/luckysolanki902/cmdjet/blob/main/bench/native-2.2.json) · [Reproduce the benchmark](https://github.com/luckysolanki902/cmdjet/blob/main/.github/workflows/native.yml)
 
 ## Give the agent a plan
 
