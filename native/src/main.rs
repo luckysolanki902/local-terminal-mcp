@@ -1,6 +1,9 @@
+mod dispatch;
 mod jobs;
+mod manage;
 mod plans;
 mod policy;
+mod privacy;
 use jobs::Pool;
 use policy::Policy;
 use serde_json::{Value, json};
@@ -48,22 +51,21 @@ struct Server {
     policy: Policy,
     pool: Mutex<Pool>,
     plans: Mutex<plans::Plans>,
+    leases: Mutex<manage::Leases>,
 }
 impl Server {
     fn call(self: &Arc<Self>, p: &Value) -> Result<Value> {
         let a = &p["arguments"];
         if p["name"] == "terminal_help" {
             fields(a, &["topic"])?;
-            let example = match a["topic"].as_str() {
-                Some("execute") => json!({"command":"git --version","wait":5,"brief":true}),
-                Some("manage") => json!({"op":"list"}),
-                Some("observe") => json!({"id":"1","after":0,"budget":4096}),
-                Some("plan") => json!({"steps":[{"id":"a","command":"git --version"}]}),
-                _ => return Err("unknown topic"),
-            };
-            return Ok(
-                json!({"type":"object","examples":[example],"views":["raw","summary","errors","status","search"],"operations":["list","cancel","plan","stop_plan"]}),
-            );
+            let topic = a["topic"].as_str().ok_or("invalid topic")?;
+            let mut schemas: Value =
+                serde_json::from_str(include_str!("schemas.json")).expect("checked schemas");
+            return schemas
+                .as_object_mut()
+                .unwrap()
+                .remove(topic)
+                .ok_or("unknown topic");
         }
         fields(a, &["request"])?;
         let r = &a["request"];
@@ -87,8 +89,19 @@ impl Server {
                 job.observe(r)
             }
             Some("terminal_manage") => {
-                fields(r, &["op", "id"])?;
+                fields(r, &["op", "id", "seconds", "value", "wait"])?;
+                wait(r)?;
+                number(r, "seconds", 300, 1, 3600)?;
+                if r.get("value")
+                    .is_some_and(|v| v.as_str().is_none_or(|s| s.len() > 4096))
+                    || r.get("id").is_some_and(|v| !v.is_string())
+                {
+                    return Err("invalid value");
+                }
                 match r["op"].as_str() {
+                    Some("forget") => self.pool.lock().unwrap().forget(id(r)?),
+                    Some("reserve" | "release" | "leases") => self.leases.lock().unwrap().apply(r),
+                    Some("watch") => manage::watch(&self.policy.root, r),
                     Some("list") => Ok(self.pool.lock().unwrap().list()),
                     Some("cancel") => {
                         let j = self.pool.lock().unwrap().get(id(r)?)?;
@@ -143,6 +156,15 @@ fn error(id: &Value, code: i32, message: &str) {
     let _ = stream.flush();
 }
 fn serve(server: Arc<Server>) {
+    let weak = Arc::downgrade(&server);
+    thread::spawn(move || {
+        loop {
+            thread::sleep(Duration::from_secs(5));
+            let Some(server) = weak.upgrade() else { break };
+            server.pool.lock().unwrap().expire(Duration::from_secs(900));
+            server.leases.lock().unwrap().expire();
+        }
+    });
     let mut input = io::stdin().lock();
     let mut initialized = false;
     let active = Arc::new(AtomicUsize::new(0));
@@ -224,9 +246,18 @@ fn main() {
     }
 }
 fn run() -> Result<()> {
-    let mut args = env::args().skip(1);
+    let raw: Vec<String> = env::args().skip(1).collect();
+    let bundle = env!("CARGO_BIN_NAME") == "cmdjet";
+    if bundle {
+        dispatch::select(&raw)?
+    }
+    let mut args = raw.into_iter();
     let mut root = ".".to_string();
-    let mut allow = String::new();
+    let mut allow = if bundle {
+        include_str!("default_commands.txt").trim().to_string()
+    } else {
+        String::new()
+    };
     let mut limit = 8;
     let mut doctor = false;
     while let Some(arg) = args.next() {
@@ -258,7 +289,7 @@ fn run() -> Result<()> {
     if doctor {
         println!(
             "{}",
-            json!({"root":policy.root,"transport":"stdio","compact":true,"max_jobs":limit,"allowlist_entries":policy.rules.len()})
+            json!({"runtime":"rust","root":policy.root,"transport":"stdio","compact":true,"max_jobs":limit,"allowlist_entries":policy.rules.len()})
         );
         return Ok(());
     }
@@ -266,6 +297,7 @@ fn run() -> Result<()> {
         policy,
         pool: Mutex::default(),
         plans: Mutex::default(),
+        leases: Mutex::default(),
     }));
     Ok(())
 }

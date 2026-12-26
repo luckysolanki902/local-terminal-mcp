@@ -9,6 +9,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+use zeroize::Zeroize;
 const CAP: usize = 262144;
 static SECRET: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)\b(?:password|passwd|api[_-]?key|secret|token|authorization|bearer)[\s:=]+(?:bearer\s+)?[^\s,;]+").unwrap()
@@ -27,6 +28,14 @@ struct State {
     cancel: bool,
     drained: bool,
     incomplete: bool,
+    finished: Option<Instant>,
+}
+impl Drop for State {
+    fn drop(&mut self) {
+        let (first, last) = self.bytes.as_mut_slices();
+        first.zeroize();
+        last.zeroize();
+    }
 }
 pub struct Job {
     pub id: String,
@@ -34,6 +43,15 @@ pub struct Job {
     changed: Condvar,
 }
 impl Job {
+    pub fn ready(&self, pattern: &str) -> bool {
+        let mut state = self.inner.lock().unwrap();
+        state.status == "running"
+            && state
+                .bytes
+                .make_contiguous()
+                .windows(pattern.len())
+                .any(|v| v == pattern.as_bytes())
+    }
     pub fn status(&self) -> &'static str {
         self.inner.lock().unwrap().status
     }
@@ -50,6 +68,7 @@ impl Job {
     }
     fn pump(&self, mut pipe: std::io::PipeReader) {
         let mut buf = [0; 16384];
+        let mut filter = crate::privacy::Filter::default();
         loop {
             let n = match pipe.read(&mut buf) {
                 Ok(0) => break,
@@ -60,11 +79,20 @@ impl Job {
                     break;
                 }
             };
+            filter.scrub(&mut buf[..n]);
             let mut s = self.inner.lock().unwrap();
+            if s.incomplete {
+                buf.zeroize();
+                break;
+            }
             s.total += n as u64;
             let skip = (s.bytes.len() + n).saturating_sub(CAP);
+            for byte in s.bytes.iter_mut().take(skip) {
+                byte.zeroize()
+            }
             s.bytes.drain(..skip);
             s.bytes.extend(&buf[..n]);
+            buf[..n].zeroize();
             self.changed.notify_all();
         }
         self.inner.lock().unwrap().drained = true;
@@ -117,6 +145,7 @@ impl Job {
             #[cfg(unix)]
             kill_group(child.id());
         }
+        s.finished = Some(Instant::now());
         s.status = status;
         s.exit = exit;
         self.changed.notify_all();
@@ -269,11 +298,33 @@ fn view(r: &Value) -> Result<&str> {
 
 #[derive(Default)]
 pub struct Pool {
+    pub resources: std::collections::HashSet<String>,
     jobs: VecDeque<Arc<Job>>,
     counter: u64,
     pub closed: bool,
 }
 impl Pool {
+    pub fn expire(&mut self, age: Duration) {
+        self.jobs.retain(|job| {
+            job.inner
+                .lock()
+                .unwrap()
+                .finished
+                .is_none_or(|t| t.elapsed() < age)
+        });
+    }
+    pub fn forget(&mut self, id: &str) -> Result<Value> {
+        let i = self
+            .jobs
+            .iter()
+            .position(|j| j.id == id)
+            .ok_or("unknown job")?;
+        if self.jobs[i].status() == "running" {
+            return Err("cancel the job first");
+        }
+        self.jobs.remove(i);
+        Ok(json!({"forgotten":true}))
+    }
     pub fn get(&self, id: &str) -> Result<Arc<Job>> {
         self.jobs
             .iter()
@@ -297,7 +348,7 @@ impl Pool {
         !self.closed && self.jobs.iter().filter(|j| j.status() == "running").count() < max
     }
     pub fn start(&mut self, mut cmd: Command, timeout: u64, max: usize) -> Result<Arc<Job>> {
-        if self.closed || self.jobs.iter().filter(|j| j.status() == "running").count() >= max {
+        if !self.available(max) {
             return Err("no capacity");
         }
         if self.jobs.len() >= 64 {
@@ -317,6 +368,7 @@ impl Pool {
         let job = Arc::new(Job {
             id: format!("{:x}", self.counter),
             inner: Mutex::new(State {
+                bytes: VecDeque::with_capacity(CAP),
                 status: "running",
                 ..State::default()
             }),

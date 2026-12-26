@@ -30,9 +30,16 @@ pub fn start(server: &Arc<Server>, r: &Value) -> Result<Value> {
         _ => return Err("invalid on_error"),
     };
     let mut pending = vec![];
+    let mut resources = BTreeMap::new();
+    let mut ready = BTreeMap::new();
     let mut states = json!({});
     for step in steps {
-        fields(step, &["id", "command", "after", "timeout", "cwd"])?;
+        fields(
+            step,
+            &[
+                "id", "command", "after", "timeout", "cwd", "resource", "ready",
+            ],
+        )?;
         let name = id(step)?;
         if name.is_empty()
             || name.len() > 48
@@ -42,6 +49,15 @@ pub fn start(server: &Arc<Server>, r: &Value) -> Result<Value> {
             || !states[name].is_null()
         {
             return Err("invalid step id");
+        }
+        for (key, max, map) in [("resource", 64, &mut resources), ("ready", 128, &mut ready)] {
+            let text = step
+                .get(key)
+                .map_or(Ok(""), |v| v.as_str().ok_or("expected string"))?;
+            if text.chars().count() > max {
+                return Err("step option too long");
+            }
+            map.insert(name.to_owned(), text.to_owned());
         }
         states[name] = json!({"status":"pending"});
         let mut deps = vec![];
@@ -102,51 +118,74 @@ pub fn start(server: &Arc<Server>, r: &Value) -> Result<Value> {
     let server = server.clone();
     thread::spawn(move || {
         let mut running: Vec<(String, Arc<jobs::Job>)> = vec![];
+        let mut services: Vec<(String, Arc<jobs::Job>)> = vec![];
         loop {
             let mut p = plan.lock().unwrap();
+            let mut pool = server.pool.lock().unwrap();
             running.retain(|(name, j)| {
+                let marker = &ready[name];
+                if !marker.is_empty() && j.ready(marker) {
+                    p.value["steps"][name]["status"] = json!("ready");
+                    services.push((name.clone(), j.clone()));
+                    return false;
+                }
                 let status = j.status();
                 if status == "running" {
                     return true;
                 }
+                pool.resources.remove(&resources[name]);
+                let status = if !marker.is_empty() && status == "succeeded" {
+                    "failed"
+                } else {
+                    status
+                };
                 p.value["steps"][name]["status"] = json!(status);
                 if status != "succeeded" && fail_fast {
                     p.stop = true
                 }
                 false
             });
-            let mut pool = server.pool.lock().unwrap();
             if p.stop || pool.closed {
                 p.value["cancelled"] = json!(true);
-                for (_, j) in &running {
-                    j.cancel()
+                for (_, job) in &running {
+                    job.cancel()
                 }
                 for (name, _, _, _) in pending.drain(..) {
                     p.value["steps"][&name]["status"] = json!("skipped");
                 }
             }
             let mut i = 0;
-            while i < pending.len()
-                && running.len() < limit
-                && !p.stop
-                && pool.available(server.policy.limit)
-            {
+            while i < pending.len() && running.len() < limit && !p.stop {
                 let states = &p.value["steps"];
-                let deps = &pending[i].1;
+                let (name, deps, _, _) = &pending[i];
+                let resource = &resources[name];
                 if deps
                     .iter()
                     .any(|d| matches!(states[d]["status"].as_str(), Some("pending" | "running")))
+                    || (!resource.is_empty()
+                        && running.iter().any(|(n, _)| resources[n] == *resource))
                 {
                     i += 1;
                     continue;
                 }
                 let (name, deps, cmd, timeout) = pending.remove(i);
-                if deps.iter().any(|d| states[d]["status"] != "succeeded") {
+                if deps
+                    .iter()
+                    .any(|d| !matches!(states[d]["status"].as_str(), Some("succeeded" | "ready")))
+                {
                     p.value["steps"][&name]["status"] = json!("skipped");
+                    continue;
+                }
+                if !resource.is_empty() && pool.resources.contains(resource) {
+                    p.value["steps"][&name]["status"] = json!("busy");
+                    p.stop |= fail_fast;
                     continue;
                 }
                 match pool.start(cmd, timeout, server.policy.limit) {
                     Ok(j) => {
+                        if !resource.is_empty() {
+                            pool.resources.insert(resource.clone());
+                        }
                         p.value["steps"][&name] = json!({"status":"running","job":j.id});
                         running.push((name, j))
                     }
@@ -157,8 +196,16 @@ pub fn start(server: &Arc<Server>, r: &Value) -> Result<Value> {
                 }
             }
             if pending.is_empty() && running.is_empty() {
-                p.value["finished"] = json!(true);
-                break;
+                for (_, job) in &services {
+                    job.cancel()
+                }
+                if services.iter().all(|(_, job)| job.status() != "running") {
+                    for (name, _) in &services {
+                        pool.resources.remove(&resources[name]);
+                    }
+                    p.value["finished"] = json!(true);
+                    break;
+                }
             }
             drop(pool);
             drop(p);

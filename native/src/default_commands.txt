@@ -1,0 +1,1 @@
+cat,diff,echo,file,find,git,grep,head,ls,pwd,rg,stat,tail,tree,wc

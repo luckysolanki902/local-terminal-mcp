@@ -45,7 +45,9 @@ jobs:
           gh release download v2.1.0 --repo luckysolanki902/cmdjet --dir baseline \
             -p SHA256SUMS -p "cmdjet-lite-$TARGET.tar.gz" -p "startup-lite-$TARGET.json"
           unset GH_TOKEN
-          python -m pip install "mcp>=2.4.1,<3" pytest pytest-asyncio
+          python -m pip install . pytest pytest-asyncio
+          python release/native_schemas.py
+          git diff --exit-code -- native/src/default_commands.txt native/src/schemas.json
           python release/compare_native.py "$TARGET" baseline results.json
       - name: Exercise the compiled executable
         run: python -m pytest -q tests/test_native.py
