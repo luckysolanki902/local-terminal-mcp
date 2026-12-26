@@ -45,6 +45,7 @@ pub fn select(args: &[String]) -> Result<()> {
         return Ok(());
     }
     let sibling = env::current_exe()
+        .and_then(|path| path.canonicalize())
         .map_err(|_| "cannot locate bundle")?
         .with_file_name(if cfg!(windows) {
             "cmdjet-python.exe"

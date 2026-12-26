@@ -491,3 +491,20 @@ async def test_wait_for_match(tmp_path):
             "observe", id=job["id"], view="status", match="READY", wait=5
         )
         assert result["matched"] and result["next"] == 0
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Unix npm and Homebrew symlinks")
+def test_bundle_nested_symlink(bundle, tmp_path):
+    links = tmp_path / "links"
+    links.mkdir()
+    npm = links / "cmdjet-native"
+    npm.symlink_to(bundle)
+    brew = links / "cmdjet"
+    brew.symlink_to(npm)
+    for path in [npm, brew]:
+        report = json.loads(
+            subprocess.check_output(
+                [path, "--compact", "--approval", "none", "--doctor"], timeout=15
+            )
+        )
+        assert report["runtime"] == "python"
