@@ -585,3 +585,17 @@ def test_concurrent_cursor_consumers():
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         assert list(pool.map(read, [32, 33, 45, 63, 65, 121, 512, 4096])) == [text] * 8
+
+
+@pytest.mark.parametrize(
+    "label", ["token=", "API_KEY: ", "Authorization: Bearer ", '"password":"']
+)
+def test_capture_masks_before_storage(label):
+    payload = (label + "masked-example\nnormal").encode()
+    for i in range(len(payload)):
+        job = fake()
+        job.append(payload[:i])
+        job.append(payload[i:])
+        assert b"masked-example" not in job._buf
+        assert len(job._buf) == len(payload)
+        assert job._buf.endswith(b"normal")

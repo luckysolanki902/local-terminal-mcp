@@ -26,6 +26,7 @@ from .allowlist import DynamicAllowlist
 from .approvals import Approver
 from .environment import child_env, resolve_program
 from .executor import _authorize
+from .output import CaptureFilter
 from .policy import Policy, PolicyError
 
 # Default per-job wall-clock timeout: 10 minutes.
@@ -59,6 +60,7 @@ class Job:
     started_at: float = field(default_factory=time.time)
     ended_at: float | None = None
     _buf: bytearray = field(default_factory=bytearray, repr=False)
+    _filter: CaptureFilter = field(default_factory=CaptureFilter, repr=False)
     _total: int = 0
     _proc: subprocess.Popen | None = field(default=None, repr=False)
     _cancel: bool = False
@@ -79,7 +81,7 @@ class Job:
     def append(self, chunk: bytes) -> None:
         with self._lock:
             self._total += len(chunk)
-            self._buf += chunk
+            self._buf += self._filter.feed(chunk)
             excess = len(self._buf) - MAX_CAPTURE_BYTES
             if excess > 0:
                 del self._buf[:excess]

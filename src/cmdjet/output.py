@@ -20,6 +20,40 @@ _SUMMARY = re.compile(
 )
 
 
+_FIELD = re.compile(
+    rb"""(?i)(?:password|passwd|api[_-]?key|secret|token|authorization|bearer"""
+    rb"""|cookie|access[_-]?key|private[_-]?key)["']?[\s:=]"""
+)
+
+
+class CaptureFilter:
+    """Mask credential fields before storage without changing cursor offsets."""
+
+    def __init__(self):
+        self.prefix = b""
+        self.hidden = False
+
+    def feed(self, data: bytes) -> bytes:
+        parts = data.split(b"\n")
+        for index, part in enumerate(parts):
+            if index:
+                self.prefix = b""
+                self.hidden = False
+            if self.hidden:
+                parts[index] = b"*" * len(part)
+                continue
+            combined = self.prefix + part
+            field = _FIELD.search(combined)
+            if field:
+                start = max(0, field.end() - len(self.prefix))
+                parts[index] = part[:start] + b"*" * (len(part) - start)
+                self.hidden = True
+                self.prefix = b""
+            else:
+                self.prefix = combined[-32:]
+        return b"\n".join(parts)
+
+
 def scrub(text):
     text = _ANSI.sub("", text)
     text = _SECRET.sub(lambda m: m[1] + m[2] + "[redacted]", text)

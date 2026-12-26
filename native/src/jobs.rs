@@ -169,7 +169,17 @@ impl Job {
             s = self
                 .changed
                 .wait_timeout_while(s, delay, |s| {
-                    s.status == "running" && (view == "status" || s.total == after)
+                    if s.status != "running" {
+                        return false;
+                    }
+                    if needle.is_empty() {
+                        return view == "status" || s.total == after;
+                    }
+                    let start = s.total - s.bytes.len() as u64;
+                    let offset = after.saturating_sub(start) as usize;
+                    !s.bytes.make_contiguous()[offset..]
+                        .windows(needle.len())
+                        .any(|v| v == needle.as_bytes())
                 })
                 .unwrap()
                 .0;
@@ -180,6 +190,14 @@ impl Job {
         let mut out = json!({"id":self.id,"status":s.status,"exit":s.exit,"total":end,"next":pos,"lost":start.saturating_sub(after)});
         if s.incomplete {
             out["incomplete"] = json!(true)
+        }
+        if !needle.is_empty() {
+            let offset = (pos - start) as usize;
+            out["matched"] = json!(
+                s.bytes.make_contiguous()[offset..]
+                    .windows(needle.len())
+                    .any(|v| v == needle.as_bytes())
+            );
         }
         if view == "status" {
             return Ok(out);
@@ -239,9 +257,6 @@ impl Job {
             }
             _ => clean.into_owned(),
         };
-        if !needle.is_empty() {
-            out["matched"] = json!(shown.contains(needle))
-        }
         if view != "raw" {
             out["raw_after"] = json!(pos)
         }
@@ -535,5 +550,40 @@ mod tests {
         assert!(pool.available(1));
         pool.shutdown();
         assert!(!pool.available(1));
+    }
+}
+
+#[cfg(test)]
+mod privacy_tests {
+    use super::*;
+    use std::io::Write;
+    #[test]
+    fn capture_and_expiry() {
+        let job = Arc::new(Job {
+            id: "test".into(),
+            inner: Mutex::new(State {
+                bytes: VecDeque::new(),
+                status: "succeeded",
+                finished: Some(Instant::now()),
+                ..State::default()
+            }),
+            changed: Condvar::new(),
+        });
+        let (reader, mut writer) = std::io::pipe().unwrap();
+        writer.write_all(b"password=never-store-me\n").unwrap();
+        drop(writer);
+        job.pump(reader);
+        let captured = Vec::from(job.inner.lock().unwrap().bytes.clone());
+        assert!(
+            !String::from_utf8(captured)
+                .unwrap()
+                .contains("never-store-me")
+        );
+        let mut pool = Pool::default();
+        pool.jobs.push_back(job);
+        pool.expire(Duration::from_secs(900));
+        assert!(pool.get("test").is_ok());
+        pool.expire(Duration::ZERO);
+        assert!(pool.get("test").is_err());
     }
 }

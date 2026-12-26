@@ -8,7 +8,7 @@ Start a build, run independent checks together and follow the failing step witho
 
 ## Install
 
-Testing the [2.2 Rust preview](native/README.md)? Build it separately for local agents that only need terminal jobs. The packages below are the stable 2.1 release.
+**2.2 preview** · In the full directory bundle, `cmdjet --compact` uses Rust by default. HTTP, PTYs, history, approvals and environment configuration use the bundled Python server. Check the selection with `--doctor`. The [runtime guide](native/README.md) covers supported options and output retention. The public install commands below still use stable 2.1.
 
 Choose one method. The npm and native builds include Python. Your project tools such as Git, Node and pytest still need to be available on PATH.
 

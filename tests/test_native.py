@@ -284,3 +284,210 @@ async def test_context_budget(tmp_path):
         assert data["total"] > 160000 and data["next"] == data["total"]
         raw = await call("observe", id=data["id"], budget=1000, token_budget=48)
         assert raw["next"] == 48 and raw["more"]
+
+
+@pytest.fixture
+def bundle(tmp_path):
+    import shutil
+
+    suffix = ".exe" if os.name == "nt" else ""
+    launcher = tmp_path / ("cmdjet" + suffix)
+    shutil.copy2(EXE.with_name(launcher.name), launcher)
+    fallback = shutil.which("cmdjet")
+    assert fallback
+    shutil.copy2(fallback, tmp_path / ("cmdjet-python" + suffix))
+    return launcher
+
+
+@pytest.mark.parametrize(
+    ("flags", "runtime"),
+    [
+        (["--compact"], "rust"),
+        (["--lite"], "rust"),
+        ([], "python"),
+        (["--compact", "--approval", "tty"], "python"),
+        (["--compact", "--history", "logs"], "python"),
+        (["--compact", "--allow-commands", "git log *"], "python"),
+        (["--compact", "--transport", "http", "--auth-token", "x" * 32], "python"),
+        (["--compact", "--allow-commands", "git --version"], "rust"),
+        (["--compact", "--max-output-bytes", "150"], "python"),
+    ],
+)
+def test_bundle_routes(bundle, flags, runtime):
+    if "--history" in flags:
+        flags = ["--compact", "--history", str(bundle.parent / "history")]
+    env = {
+        k: v for k, v in os.environ.items() if not k.startswith(("LTMCP_", "CMDJET_"))
+    }
+    report = json.loads(
+        subprocess.check_output([bundle, *flags, "--doctor"], env=env, timeout=20)
+    )
+    assert report["runtime"] == runtime
+
+
+@pytest.mark.parametrize("prefix", ["CMDJET_", "LTMCP_"])
+def test_bundle_preserves_environment(bundle, prefix):
+    env = dict(os.environ)
+    env[prefix + "ROOT"] = str(bundle.parent)
+    report = json.loads(
+        subprocess.check_output([bundle, "--compact", "--doctor"], env=env)
+    )
+    assert report["runtime"] == "python"
+    assert Path(report["root"]).samefile(bundle.parent)
+
+
+async def test_leases_and_watch(tmp_path):
+    async with server(tmp_path) as call:
+
+        async def manage(op, **kw):
+            return await call("manage", op=op, **kw)
+
+        first = await manage("reserve", id="repo", seconds=60)
+        assert len(first["token"]) == 32
+        assert "repo" in (await manage("leases"))["resources"]
+        for op in ("reserve", "release"):
+            await manage(op, id="repo", value="wrong", reject=True)
+        assert (await manage("reserve", id="repo", value=first["token"]))[
+            "token"
+        ] == first["token"]
+        assert (await manage("release", id="repo", value=first["token"]))["released"]
+        assert not (await manage("leases"))["resources"]
+        await manage("watch", id="../outside", reject=True)
+        assert (await manage("watch", id="abc"))["stamp"] == "missing"
+        stamp = asyncio.create_task(manage("watch", id="abc", value="missing", wait=3))
+        await asyncio.sleep(0.1)
+        (tmp_path / "abc").write_bytes(b"new")
+        result = await stamp
+        assert result["changed"] and result["stamp"].endswith(":3")
+        assert not (await manage("watch", id="abc", value=result["stamp"]))["changed"]
+
+
+async def test_service_lifetime_and_resource(tmp_path):
+    (tmp_path / "service.py").write_text(
+        "import time\nprint('SERVING',flush=True)\ntime.sleep(25)"
+    )
+    async with server(tmp_path) as call:
+        plan = await call(
+            steps=[
+                {
+                    "id": "service",
+                    "command": "python service.py",
+                    "resource": "port",
+                    "ready": "SERVING",
+                },
+                {"id": "check", "command": "git --version", "after": ["service"]},
+            ],
+            parallel=1,
+        )
+        for _ in range(200):
+            result = await call("manage", op="plan", id=plan["plan"])
+            if result["finished"]:
+                break
+            await asyncio.sleep(0.03)
+        assert result["finished"]
+        assert result["steps"]["service"]["status"] == "ready"
+        assert result["steps"]["check"]["status"] == "succeeded"
+        assert (await call("observe", id=result["steps"]["service"]["job"]))[
+            "status"
+        ] == "cancelled"
+
+
+async def test_exclusive_steps(tmp_path):
+    (tmp_path / "locked.py").write_text(
+        "import time,os\nwith open('busy','x'):\n time.sleep(.1)\nos.remove('busy')"
+    )
+    async with server(tmp_path) as call:
+        plan = await call(
+            steps=[
+                {"id": str(n), "command": "python locked.py", "resource": "repo"}
+                for n in range(4)
+            ]
+        )
+        for _ in range(300):
+            result = await call("manage", op="plan", id=plan["plan"])
+            if result["finished"]:
+                break
+            await asyncio.sleep(0.04)
+        assert result["finished"]
+        assert all(step["status"] == "succeeded" for step in result["steps"].values())
+
+
+async def test_privacy_across_ring_eviction(tmp_path):
+    (tmp_path / "private.py").write_text(
+        "import time,sys\nprint('api_ke',end='',flush=True)\ntime.sleep(.1)\n"
+        "print('y='+'sensitive-value'*30000)\nprint('clean')"
+    )
+    async with server(tmp_path) as call:
+        r = await call(command="python private.py", wait=10)
+        assert r["lost"] > 0 and set(r["text"]) == {"*"}
+        tail = await call("observe", id=r["id"], after=r["total"] - 128)
+        assert "sensitive" not in tail["text"] and tail["text"].strip().endswith(
+            "clean"
+        )
+        assert (await call("manage", op="forget", id=r["id"]))["forgotten"]
+        await call("observe", id=r["id"], reject=True)
+        assert not (await call("manage", op="list"))["jobs"]
+
+
+async def test_help_shapes(tmp_path):
+    async with server(tmp_path) as call:
+        for topic, key in [
+            ("execute", "command"),
+            ("observe", "id"),
+            ("plan", "steps"),
+            ("manage", "op"),
+        ]:
+            schema = await call("help", topic=topic)
+            assert key in schema["required"] and key in schema["properties"]
+            assert schema["additionalProperties"] is False
+
+
+async def test_real_session_with_private_history(bundle, tmp_path):
+    root = tmp_path / "project"
+    root.mkdir()
+    history = tmp_path / "data"
+    (root / "example.py").write_text("print('ERROR password=fixture-private-value')\n")
+    client_options = StdioServerParameters(
+        command=str(bundle),
+        args=[
+            "--compact",
+            "--history",
+            str(history),
+            "--history-excerpts",
+            "--root",
+            str(root),
+            "--allow-commands",
+            "python example.py",
+        ],
+    )
+    async with (
+        asyncio.timeout(30),
+        stdio_client(client_options) as streams,
+        ClientSession(*streams) as client,
+    ):
+        await client.initialize()
+        job = await client.call_tool(
+            "terminal_execute",
+            {"request": {"command": "python example.py", "wait": 10}},
+        )
+        assert not job.is_error and "fixture-private-value" not in str(job.content)
+        result = await client.call_tool(
+            "terminal_manage", {"request": {"op": "history"}}
+        )
+        assert not result.is_error
+        assert json.loads(result.content[0].text)["runs"][0]["status"] == "succeeded"
+        assert "fixture-private-value" not in str(result.content)
+    (db,) = history.glob("*.sqlite")
+    assert b"fixture-private-value" not in db.read_bytes()
+
+
+async def test_wait_for_match(tmp_path):
+    (tmp_path / "emit.py").write_text(
+        "import time\nprint('boot',flush=True)\ntime.sleep(.4)\nprint('READY')"
+    )
+    async with server(tmp_path) as call:
+        job = await call(command="python emit.py")
+        result = await call(
+            "observe", id=job["id"], view="status", match="READY", wait=5
+        )
+        assert result["matched"] and result["next"] == 0

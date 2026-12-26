@@ -22,13 +22,13 @@ Set the path in your MCP client to the resulting executable. Use the .exe suffix
 
 ## Execution policy
 
-By default the process allows zero commands. Supply comma-separated literal rules. A bare name permits **any arguments**, including options that can execute code. A rule with arguments requires an exact argument vector. Globs, shell operators, backslashes, and explicit executable paths are rejected. Use forward slashes even on Windows. Select trusted programs on a trusted PATH. Windows requires .exe programs.
+The standalone cmdjet-native executable allows zero commands by default. Supply comma-separated literal rules. A bare name permits **any arguments**, including options that can execute code. A rule with arguments requires an exact argument vector. Globs, shell operators, backslashes, and explicit executable paths are rejected. Use forward slashes even on Windows. Select trusted programs on a trusted PATH. Windows requires .exe programs.
 
-Jobs inherit selected environment variables including HOME and PATH. They run as your OS user. The root constrains working directories. It cannot prevent a trusted program from reading or modifying other files, accessing stored credentials, or using the network. Use an isolated account or container for sensitive projects. Output scrubbing is best effort. Never supply credentials as command arguments. Raw output stays in memory until eviction or exit.
+Jobs inherit selected environment variables including HOME and PATH. They run as your OS user. The root constrains working directories. It cannot prevent a trusted program from reading or modifying other files, accessing stored credentials, or using the network. Use an isolated account or container for sensitive projects. Output scrubbing is best effort. Never supply credentials as command arguments. Rust masks recognized credential fields through the end of the line before storing output. It overwrites discarded buffer bytes and clears the remaining ring when released. A job's retained output expires 15 minutes after completion, checked every five seconds. Use `terminal_manage` with `{"op":"forget","id":"1"}` to drop a completed job sooner. Existing readers may finish. This does not erase output already sent to clients. Masks can suppress legitimate content and miss unrecognized values.
 
 ## Tool reference
 
-The first three tools take an object named `request`. Use `terminal_help` with a string `topic` to see an example.
+The first three tools take an object named `request`. Use `terminal_help` with a string `topic` to see its request schema.
 
 | Tool | Request |
 |---|---|
@@ -44,7 +44,19 @@ Read the last 256 KiB of combined output using independent byte cursors. Pass ne
 
 ## Compatibility
 
-Keep the existing 2.1 runtime for file and HTTP tools, PTYs, interactive approvals, history, leases, readiness conditions, resource locking, full help schemas, environment-based configuration and richer summaries. This opt-in preview has a separate argument parser and MCP implementation. It does not replace any installed 2.1 package.
+The 2.2 full directory bundle for Windows, macOS and Linux includes a Rust launcher and a private Python executable. The npm runtime and Homebrew formula use this layout. Keep the directory intact. Use the same flags with `--doctor` to inspect the selected runtime.
+
+| Invocation | Runtime |
+|---|---|
+| Bundled cmdjet with --compact or --lite and basic root, limit or literal command options | Rust with the existing default command list unless explicitly overridden |
+| Full server, HTTP, --pty, --approval, --history, glob rules or other advanced flags | Bundled Python |
+| Any CMDJET_ or LTMCP_ environment configuration on the launcher | Bundled Python, preserving its existing configuration rules |
+| Standalone cmdjet-native | Rust only, explicit flags, deny by default |
+| PyPI, container and existing full and Lite single-file Python downloads | Python |
+
+The launcher selects once at startup. A denied command never triggers a runtime switch. The native parser rejects shell syntax and backslashes even in quoted arguments. For the original parser and diagnostics, use the Python installation. Explicit history is governed by the Python history retention rules. Native expiry and forget apply only to native jobs.
+
+Use `reserve`, `leases` and `release` for process-local advisory leases. Renew a lease by passing the returned token in value. A watch request accepts a relative file path in id and an optional prior stamp in value. Native watches reject symlinks. Plan steps may share a resource name for mutual exclusion or supply a ready substring to start a service. Service processes consume job capacity until the plan finishes. Reserve enough slots for dependent steps.
 
 ## Reproduce
 

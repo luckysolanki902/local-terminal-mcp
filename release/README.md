@@ -36,8 +36,11 @@ filesystem caches. The first-run value is reported separately.
 python3.13 -m venv .venv
 . .venv/bin/activate
 pip install . pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
+cargo fetch --manifest-path native/Cargo.toml --locked
+cargo build --manifest-path native/Cargo.toml --release --locked
 release/build.sh onefile
 release/build.sh onedir
+python release/bundle.py
 python release/measure.py dist/onefile/cmdjet dist/onefile.json
 python release/measure.py dist/onedir/cmdjet/cmdjet dist/onedir.json
 release/build-lite.sh onefile
